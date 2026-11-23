@@ -298,3 +298,7 @@
     fixes: true
 11.0.3:
   year: 2026
+  android:
+    fixes: true
+  oc:
+    fixes: true

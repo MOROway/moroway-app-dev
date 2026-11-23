@@ -135,6 +135,9 @@ abstract class WebActivity : MOROwayActivity() {
                 }
                 initWeb(binding.webAnimation)
                 binding.webAnimation.visibility = View.VISIBLE
+                // Hidden while loading, the web view lost the input focus: give it back, or the
+                // page counts as unfocused until the first touch (in touch mode)
+                binding.webAnimation.requestFocusFromTouch()
             }
         }
         location = url
