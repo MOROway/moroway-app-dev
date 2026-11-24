@@ -4,6 +4,8 @@ import android.app.Dialog
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.TypedValue
@@ -18,6 +20,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.graphics.Insets
 import androidx.core.net.toUri
@@ -349,27 +352,39 @@ class HomeActivity : MOROwayActivity() {
     }
 
     private fun setImage() {
-        when (portraitPictureCurrent) {
-            5 -> binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_5)
-            4 -> binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_4)
+        val image = when (portraitPictureCurrent) {
+            5 -> R.drawable.home_portrait_5
+            4 -> R.drawable.home_portrait_4
             3 -> if (portraitPictureBig) {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_3_big)
+                R.drawable.home_portrait_3_big
             } else {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_3)
+                R.drawable.home_portrait_3
             }
-
             2 -> if (portraitPictureBig) {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_2_big)
+                R.drawable.home_portrait_2_big
             } else {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_2)
+                R.drawable.home_portrait_2
             }
-
-            1 -> binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_1)
+            1 -> R.drawable.home_portrait_1
             else -> if (portraitPictureBig) {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_0_big)
+                R.drawable.home_portrait_0_big
             } else {
-                binding.bigStylePictures!!.setImageResource(R.drawable.home_portrait_0)
+                R.drawable.home_portrait_0
             }
+        }
+        val picture = ContextCompat.getDrawable(this, image)!!
+        if (portraitPictureBig) {
+            binding.bigStylePictures!!.setImageDrawable(picture)
+        } else {
+            // A picture in its own size gets a white frame, which scales with it
+            val frame = (picture.intrinsicWidth * 0.0075f).toInt()
+            binding.bigStylePictures!!.setImageDrawable(
+                LayerDrawable(
+                    arrayOf(ColorDrawable(ContextCompat.getColor(this, R.color.white)), picture)
+                ).apply {
+                    setLayerInset(1, frame, frame, frame, frame)
+                }
+            )
         }
     }
 
