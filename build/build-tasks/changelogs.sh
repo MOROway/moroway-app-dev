@@ -39,7 +39,8 @@ for clangdir in changelogs/*; do
 				out_file="$changelog_dir/$clang/$platform.json"
 				if [[ ! -e "$out_file" ]] || [[ "$out_file" -ot "changelogs/$clang/changelog.yml" ]] || [[ "$out_file" -ot "changelogs/$default/changelog.yml" ]] || [[ "$out_file" -ot "changelogs/meta.yml" ]]; then
 					echo "Generating $clang $platform"
-					echo "{" >"$out_file"
+					# Written to a temporary file first, so an interrupted run leaves no broken cache
+					echo "{" >"$out_file.tmp"
 					for cv in $(./build-libs/yq_linux_amd64 e 'select(.) | keys[]' "changelogs/meta.yml"); do
 						cvMajor=$(echo "$cv" | sed 's/^\([0-9]\+\)\.[0-9]\+\.[0-9]\+$/\1/')
 						cvMinor=$(echo "$cv" | sed 's/^[0-9]\+\.\([0-9]\+\)\.[0-9]\+$/\1/')
@@ -108,11 +109,13 @@ for clangdir in changelogs/*; do
 							if [[ -n "$changelogWarn" ]]; then
 								changelog="$changelog, \"warnings\": [$(echo "$changelogWarn" | sed 's/,$/]/')"
 							fi
-							echo "$changelog$changelogEnd" >>"$out_file"
+							echo "$changelog$changelogEnd" >>"$out_file.tmp"
 						fi
 					done
-					sed -i '$s/,$//' "$out_file"
-					echo "}" >>"$out_file"
+					sed -i '$s/,$//' "$out_file.tmp"
+					echo "}" >>"$out_file.tmp"
+					./build-libs/yq_linux_amd64 e '.' "$out_file.tmp" >/dev/null || exit 5
+					mv "$out_file.tmp" "$out_file"
 				fi
 				clang_aliases=( $(./build-libs/yq_linux_amd64 e ".aliases | with_entries(select(.key == \"$clang\"))| .[] | .[]" langCodes.yml) )
 				if [[ "$clang" == "$default" ]]; then

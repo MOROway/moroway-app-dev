@@ -64,6 +64,10 @@ cd "$dir" || logexit 3 "Could not set working directory"
 
 tsc -v >/dev/null 2>&1 || logexit 5 "typescript not installed"
 fonttools -h >/dev/null 2>&1 || logexit 11 "fonttools not installed"
+# The YAML sources are read where a parse error would only leave content out
+for file in langCodes.yml changelogs/meta.yml changelogs/*/changelog.yml metadata/*/translations.yml; do
+	./build-libs/yq_linux_amd64 e '.' "$file" >/dev/null 2>&1 || logexit 12 "invalid YAML: $file"
+done
 
 platforms=$(ls "../app_platforms")
 while getopts :d:p: opts; do
@@ -178,6 +182,7 @@ for platform in ${platforms[@]}; do
 		[[ $(file -i "$file" | sed 's/.*charset=//') != utf-8 ]] && logexit 4 "setting strings internal error"
 		for clang in "${supported_langs[@]}"; do
 			current_changelog_file="$cache_dir/changelogs/$clang/$platform.json"
+			./build-libs/yq_linux_amd64 e '.' "$current_changelog_file" >/dev/null 2>&1 || logexit 14 "invalid changelog cache: $current_changelog_file"
 			changelogs="$(./build-libs/yq_linux_amd64 -I0 e '(to_entries | .[]) as $i ireduce({}; .[$i.key | sub("(?<major>[0-9]+).(?<minor>[0-9]+).(?<patch>[0-9]+)";"whatsNewScreenByVersionMa${major}Mi${minor}Pa${patch}")]  = [($i.value | .year | to_string)] + ($i.value | .content))' "$current_changelog_file" | sed 's/^{//;s/}$//')"
 			changelogs=$(echo "$changelogs" | sed 's/\\/\\\\/g' | sed 's/&/\\&/g' | sed 's#/#\\/#g')
 			sed -i "s/{{changelog=$clang}}/$changelogs/" "$file"
