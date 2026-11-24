@@ -22,6 +22,7 @@
         </activity>
         <activity
             android:name=".WebGameActivity"
+            android:theme="@style/AppTheme.BlackBackground"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:launchMode="singleTop"
@@ -41,16 +42,19 @@
         </activity>
         <activity
             android:name=".WebSettingsActivity"
+            android:theme="@style/AppTheme.BlackBackground"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/generalTitleSettingsScreen"
             android:screenOrientation="locked" />
         <activity
             android:name=".WebHelpActivity"
+            android:theme="@style/AppTheme.BlackBackground"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/generalTitleHelpScreen"
             android:screenOrientation="locked" />
         <activity
             android:name=".MenuActivity"
+            android:theme="@style/AppTheme.BlackBackground"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/title_activity_menu"
             android:screenOrientation="locked" />

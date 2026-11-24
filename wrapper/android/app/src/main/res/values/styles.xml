@@ -11,6 +11,12 @@
         <item name="android:windowDisablePreview">true</item>
     </style>
 
+    <!-- For activities whose content covers the window: black shows only under a visible status
+    bar (split-screen) and while a page loads -->
+    <style name="AppTheme.BlackBackground">
+        <item name="android:windowBackground">@color/black</item>
+    </style>
+
     <style name="versionNoteDialog" parent="android:Theme.Dialog">
         <item name="android:background">@color/moro_color_background</item>
         <item name="android:windowIsFloating">true</item>
