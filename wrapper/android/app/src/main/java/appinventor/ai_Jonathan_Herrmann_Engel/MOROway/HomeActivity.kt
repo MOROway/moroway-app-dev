@@ -41,7 +41,8 @@ class HomeActivity : MOROwayActivity() {
     private var portraitPictureSettingsEditor: SharedPreferences.Editor? = null
     private var portraitPictureCurrent = 0
     private var portraitPictureBig = false
-    private var portraitPictureAllowZoom = false
+    private var portraitPictureScaleConsumed = false
+    private var portraitPictureScaled = false
     private var portraitPictureBigAndZoomed = false
     private var portraitPictureLayoutParams: RelativeLayout.LayoutParams? = null
     private var portraitPictureZoom: ScaleGestureDetector? = null
@@ -100,7 +101,6 @@ class HomeActivity : MOROwayActivity() {
             portraitPictureSettingsEditor = portraitPictureSettings.edit()
             portraitPictureCurrent = portraitPictureSettings.getInt("CSpic", 0)
             portraitPictureBig = portraitPictureSettings.getBoolean("CSpicBigSize", true)
-            portraitPictureAllowZoom = portraitPictureBig
             portraitPictureLayoutParams = RelativeLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -281,6 +281,14 @@ class HomeActivity : MOROwayActivity() {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+            // The zoom ends its gestures already when the fingers come close, a used up gesture
+            // only ends when they are lifted
+            if (event.actionMasked == MotionEvent.ACTION_UP
+                || event.actionMasked == MotionEvent.ACTION_CANCEL
+            ) {
+                portraitPictureScaleConsumed = false
+                portraitPictureScaled = false
+            }
         }
         return true
     }
@@ -423,22 +431,28 @@ class HomeActivity : MOROwayActivity() {
 
     private inner class ScaleListener : SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
+            portraitPictureScaled = true
+            // A gesture that switched the picture size is used up until the fingers are lifted
+            if (portraitPictureScaleConsumed) {
+                return true
+            }
             var imageScale = detector.scaleFactor
             if (imageScale > 1 && !portraitPictureBig) {
                 portraitPictureBig = true
+                portraitPictureScaleConsumed = true
                 updateImageSettings()
                 resetImage()
                 setImage()
             } else if (imageScale > 0 && imageScale < 1 && binding.bigStylePictures!!.scaleX <= 1 && portraitPictureBig && !portraitPictureBigAndZoomed) {
                 portraitPictureBig = false
-                portraitPictureAllowZoom = false
+                portraitPictureScaleConsumed = true
                 updateImageSettings()
                 resetImage()
                 setImage()
-            } else if ((imageScale > 1 || binding.bigStylePictures!!.scaleX > 1) && portraitPictureBig && portraitPictureAllowZoom) {
+            } else if ((imageScale > 1 || binding.bigStylePictures!!.scaleX > 1) && portraitPictureBig) {
                 val imageZoomMaxScale = 3.25f
                 portraitPictureBigAndZoomed = true
-                binding.bigStylePictures!!.scaleType = ImageView.ScaleType.MATRIX
+                val oldScale = binding.bigStylePictures!!.scaleX
                 if (imageScale * binding.bigStylePictures!!.scaleX.coerceAtLeast(binding.bigStylePictures!!.scaleY) > imageZoomMaxScale
                 ) {
                     imageScale =
@@ -450,13 +464,20 @@ class HomeActivity : MOROwayActivity() {
                     1f.coerceAtLeast(imageScale * binding.bigStylePictures!!.scaleX)
                 binding.bigStylePictures!!.scaleY =
                     1f.coerceAtLeast(imageScale * binding.bigStylePictures!!.scaleY)
+                // Zoom at the fingers: the point between them keeps its place on the screen
+                val factor = binding.bigStylePictures!!.scaleX / oldScale
+                val centerX = binding.bigStylePictures!!.left + binding.bigStylePictures!!.width / 2f
+                val centerY = binding.bigStylePictures!!.top + binding.bigStylePictures!!.height / 2f
+                portraitPictureZoomOffsetX =
+                    factor * portraitPictureZoomOffsetX + (1 - factor) * (detector.focusX - centerX)
+                portraitPictureZoomOffsetY =
+                    factor * portraitPictureZoomOffsetY + (1 - factor) * (detector.focusY - centerY)
                 setZoomOffset()
             }
             return true
         }
 
         override fun onScaleEnd(detector: ScaleGestureDetector) {
-            portraitPictureAllowZoom = portraitPictureBig
             portraitPictureBigAndZoomed = false
         }
     }
@@ -471,14 +492,16 @@ class HomeActivity : MOROwayActivity() {
             if (e1 == null) {
                 return false
             }
+            // Lifting the fingers after scaling is no swipe to another picture
+            if (portraitPictureScaled) {
+                return true
+            }
             val swipeMinDistance = width / 3
             val swipeMaxOffPath = width / 5
             val swipeThresholdVelocity = 222
-            val imageZoomMinScale = 1.7
-            if (portraitPictureBig && binding.bigStylePictures!!.scaleX >= imageZoomMinScale && binding.bigStylePictures!!.scaleY >= imageZoomMinScale) {
-                portraitPictureZoomOffsetX -= e1.x - e2.x
-                portraitPictureZoomOffsetY -= e1.y - e2.y
-                setZoomOffset()
+            if (portraitPictureBig && binding.bigStylePictures!!.scaleX > 1) {
+                // A zoomed picture moves with the finger (onScroll)
+                return true
             } else if (e1.x - e2.x > swipeMinDistance && abs(velocityX) > swipeThresholdVelocity && abs(
                     e1.y - e2.y
                 ) < swipeMaxOffPath
@@ -492,6 +515,23 @@ class HomeActivity : MOROwayActivity() {
             } else {
                 resetImage()
             }
+            return true
+        }
+
+        override fun onScroll(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            distanceX: Float,
+            distanceY: Float
+        ): Boolean {
+            if (!portraitPictureBig || binding.bigStylePictures!!.scaleX <= 1
+                || portraitPictureZoom!!.isInProgress
+            ) {
+                return false
+            }
+            portraitPictureZoomOffsetX -= distanceX
+            portraitPictureZoomOffsetY -= distanceY
+            setZoomOffset()
             return true
         }
 
