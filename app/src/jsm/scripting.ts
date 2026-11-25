@@ -7351,13 +7351,15 @@ function init(state: "load" | "reload" = "reload"): void {
     }
     background3D.aquarium.canvas = new THREE.CanvasTexture(canvasAquarium);
     background3D.aquarium.mesh = new THREE.Mesh(new THREE.PlaneGeometry(6.06, 0.9), new THREE.MeshPhysicalMaterial({map: background3D.aquarium.canvas}));
+    // The heights come from the geometry, upright by the rotation: a measured box would depend on
+    // the scene's tilt and rotation once the mesh is in it
     background3D.aquarium.resize = function () {
         const scale = three.calcScale();
         background3D.aquarium.mesh.scale.x = scale / 40;
         background3D.aquarium.mesh.scale.y = scale / 40;
         background3D.aquarium.mesh.scale.z = scale / 40;
         background3D.aquarium.mesh.rotation.x = Math.PI / 2;
-        background3D.aquarium.mesh.position.set(-scale * 0.067 + three.calcPositionX(), three.calcPositionY() + scale * 0.093, new THREE.Box3().setFromObject(background3D.aquarium.mesh).getSize(new THREE.Vector3()).z / 2);
+        background3D.aquarium.mesh.position.set(-scale * 0.067 + three.calcPositionX(), three.calcPositionY() + scale * 0.093, (background3D.aquarium.mesh.geometry.parameters.height * background3D.aquarium.mesh.scale.y) / 2);
     };
     background3D.aquarium.resize();
     three.mainGroup.add(background3D.aquarium.mesh);
@@ -7369,7 +7371,7 @@ function init(state: "load" | "reload" = "reload"): void {
         background3D.burningBuilding.mesh.scale.y = scale / 18;
         background3D.burningBuilding.mesh.scale.z = scale / 18;
         background3D.burningBuilding.mesh.rotation.x = Math.PI / 2;
-        background3D.burningBuilding.mesh.position.set(-scale * 0.383 + three.calcPositionX(), three.calcPositionY() + scale * 0.07, new THREE.Box3().setFromObject(background3D.burningBuilding.mesh).getSize(new THREE.Vector3()).z / 2);
+        background3D.burningBuilding.mesh.position.set(-scale * 0.383 + three.calcPositionX(), three.calcPositionY() + scale * 0.07, (background3D.burningBuilding.mesh.geometry.parameters.height * background3D.burningBuilding.mesh.scale.y) / 2);
     };
     background3D.burningBuilding.resize();
     three.mainGroup.add(background3D.burningBuilding.mesh);
