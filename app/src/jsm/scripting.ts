@@ -2050,12 +2050,13 @@ function requestResize(): void {
             }
             onlineConnection.resized = true;
         }
-        // The rotation is kept: an angle fits any size
+        // Rotation and tilt are kept: their angles fit any size
         resetGestures();
         resetScale();
-        resetTilt();
         oldBackground = copyJSObject(background);
         measureViewSpace();
+        client.zoomAndTilt.tiltX = (three.scene.rotation.y + 0.5) * client.width;
+        client.zoomAndTilt.tiltY = (three.scene.rotation.x + 0.5) * client.height;
         calcMenusAndBackground("resize");
 
         three.renderer.setPixelRatio(client.devicePixelRatio);
