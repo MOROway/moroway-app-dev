@@ -1272,6 +1272,10 @@ function calcMenusAndBackground(state: "load" | "reload" | "resize" | "items-cha
         document.dispatchEvent(event);
     } else {
         drawMenu(state);
+        // While zoomed the outer menu stays hidden, as the frame loop hides it when zooming
+        if (client.zoomAndTilt.realScale != 1) {
+            drawMenu("hide-outer");
+        }
     }
 }
 
@@ -2050,11 +2054,11 @@ function requestResize(): void {
             }
             onlineConnection.resized = true;
         }
-        // Rotation and tilt are kept: their angles fit any size
+        // Zoom, rotation and tilt are kept
         resetGestures();
-        resetScale();
         oldBackground = copyJSObject(background);
         measureViewSpace();
+        // The tilt follows from its angles, which fit any size
         client.zoomAndTilt.tiltX = (three.scene.rotation.y + 0.5) * client.width;
         client.zoomAndTilt.tiltY = (three.scene.rotation.x + 0.5) * client.height;
         calcMenusAndBackground("resize");
@@ -2071,6 +2075,11 @@ function requestResize(): void {
         three.followCamera.aspect = client.width / client.height;
         three.followCamera.fov = Math.min(45, 45 / (client.width / client.height / 2));
         three.followCamera.updateProjectionMatrix();
+        // The zoom stays on the same spot of the board
+        client.zoomAndTilt.pinchX = background.x + (client.zoomAndTilt.pinchX - oldBackground.x) * (background.width / oldBackground.width);
+        client.zoomAndTilt.pinchY = background.y + (client.zoomAndTilt.pinchY - oldBackground.y) * (background.height / oldBackground.height);
+        client.zoomAndTilt.offsetX = (canvasGesture.width / 2 - client.zoomAndTilt.pinchX) * client.zoomAndTilt.realScale;
+        client.zoomAndTilt.offsetY = (canvasGesture.height / 2 - client.zoomAndTilt.pinchY) * client.zoomAndTilt.realScale;
         applyZoomAndTilt();
 
         background3D.behind.width = client.width * client.devicePixelRatio;
@@ -5851,7 +5860,7 @@ const debug: Debug = {paint: true};
 
 //Client and input configuration
 const hardware: any = {mouse: {moveX: 0, moveY: 0, downX: 0, downY: 0, downTime: 0, upX: 0, upY: 0, upTime: 0, isMoving: false, isHold: false, cursor: "default"}, keyboard: {keysHold: []}};
-const client: any = {devicePixelRatio: 1, zoomAndTilt: {maxScale: 6, minScale: 1.2, rotation: 0}};
+const client: any = {devicePixelRatio: 1, zoomAndTilt: {maxScale: 6, minScale: 1.2, realScale: 1, pinchScale: 1, pinchScaleOld: 1, rotation: 0}};
 
 //Action definitions
 const trainActions = {
