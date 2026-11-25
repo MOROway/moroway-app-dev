@@ -1352,8 +1352,10 @@ function getGesture(gesture: Gesture): void {
                 client.zoomAndTilt.pinchY -= gesture.deltaY / client.zoomAndTilt.realScale;
                 break;
             case "tilt":
-                client.zoomAndTilt.tiltX -= gesture.deltaX;
-                client.zoomAndTilt.tiltY -= gesture.deltaY;
+                if (gui.three) {
+                    client.zoomAndTilt.tiltX -= gesture.deltaX;
+                    client.zoomAndTilt.tiltY -= gesture.deltaY;
+                }
                 break;
             case "rotate":
                 if (gui.three) {
