@@ -542,6 +542,11 @@ function getModelHeight3D(src: number): number {
     return new THREE.Box3().setFromObject(objects3D[src]).getSize(new THREE.Vector3()).z;
 }
 
+function getAngleDifference(from: number, to: number): number {
+    // within ±π, as atan2 jumps from π to -π
+    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
 /*******************************************
  *             Mode functions              *
  ******************************************/
@@ -1370,8 +1375,8 @@ function getGesture(gesture: Gesture): void {
     applyZoomAndTilt();
 }
 
-// Limits zoom and tilt and applies them with the rotation to the 3D view: after a gesture, and
-// after a resize for the kept rotation
+// Limits zoom and tilt and applies them with the rotation to the 3D view: after a gesture, after
+// a resize and when the Konami mode ends
 function applyZoomAndTilt(): void {
     var xMaxOffset = (client.zoomAndTilt.realScale - 1) * (canvasGesture.width / 2 - background.x);
     var yMaxOffset = (client.zoomAndTilt.realScale - 1) * (canvasGesture.height / 2 - background.y);
@@ -1415,6 +1420,10 @@ function applyZoomAndTilt(): void {
     }
     // The konami mode lets the board tilt over without limits
     if (konamiState >= 0) {
+        // The tilt counts within half a turn, where it looks the same, as the Konami mode can tilt
+        // the board further
+        client.zoomAndTilt.tiltX = client.width / 2 + getAngleDifference(0, (client.zoomAndTilt.tiltX - client.width / 2) / client.width) * client.width;
+        client.zoomAndTilt.tiltY = client.height / 2 + getAngleDifference(0, (client.zoomAndTilt.tiltY - client.height / 2) / client.height) * client.height;
         var xMinTilt = -client.width / 2;
         var xMaxTilt = client.width * 1.5;
         var yMinTilt = -client.height / 2;
@@ -1577,10 +1586,6 @@ function getFingersAngle(touches: TouchList): number {
 }
 function getFingersCentre(touches: TouchList): {x: number; y: number} {
     return {x: (touches[0].clientX + touches[1].clientX) / 2, y: (touches[0].clientY + touches[1].clientY) / 2};
-}
-function getAngleDifference(from: number, to: number): number {
-    // within ±π, as atan2 jumps from π to -π
-    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 function getTouchMove(event: TouchEvent): void {
     event.preventDefault();
@@ -1826,7 +1831,8 @@ function onKeyDown(event: KeyboardEvent): void {
             if (konamiState == 0) {
                 drawBackground();
                 background3D.animateBehind(true);
-                resetTilt();
+                // The tilt returns within its limits, which hold again
+                applyZoomAndTilt();
             }
         } else if (konamiState > 0) {
             if (konamiTimeOut !== undefined && konamiTimeOut !== null) {
