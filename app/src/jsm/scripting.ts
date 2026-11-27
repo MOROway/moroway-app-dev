@@ -6781,7 +6781,10 @@ function init(state: "load" | "reload" = "reload"): void {
     }
 
     if (state == "reload") {
-        //Reset multiplayer mode
+        //Reset multiplayer mode: leaving on purpose ends a game that has not started yet at once
+        if (onlineConnection.socket?.readyState == WebSocket.OPEN) {
+            onlineConnection.send("leave");
+        }
         onlineConnection.socket?.close();
 
         //Reset timeouts
@@ -7751,6 +7754,23 @@ window.addEventListener("load", function () {
                                 onlineConnection.send("start");
                             };
                         }
+                        function runGame(): void {
+                            onlineConnection.run = true;
+                            onlineConnection.stop = false;
+                            onlineConnection.paused = false;
+                            onlineConnection.syncing = false;
+                            multiplayerMode.waitingClock.visible = false;
+                            if (multiplayerMode.syncRequestTimeout !== undefined && multiplayerMode.syncRequestTimeout !== null) {
+                                clearTimeout(multiplayerMode.syncRequestTimeout);
+                            }
+                            if (onlineConnection.locomotive) {
+                                multiplayerMode.syncRequestTimeout = setTimeout(sendSyncRequest, multiplayerMode.syncInterval);
+                            }
+                            var parent = document.querySelector<HTMLElement>("#game");
+                            var elem = parent.querySelector<HTMLElement>("#game-gameplay");
+                            resetForElement(parent, elem);
+                            calcMenusAndBackground("resize");
+                        }
                         function showNewGameLink(): void {
                             onlineConnection.gameKey = "";
                             onlineConnection.socket?.close();
@@ -7873,8 +7893,16 @@ window.addEventListener("load", function () {
                         }
                         if (reconnect > 0 && onlineConnection.gameKey == "") {
                             return;
+                        } else if (reconnect > 0 && client.hidden) {
+                            // An app in the background may lose its connection (Android closes it):
+                            // the tries wait for the app to return and do not count meanwhile
+                            onlineConnection.reconnectTimeout = setTimeout(function () {
+                                onlineConnection.connect(reconnect);
+                            }, reconnectTime);
+                            return;
                         } else if (reconnect == 0) {
                             onlineConnection.run = false;
+                            onlineConnection.joined = false;
                         }
                         onlineConnection.socket = new WebSocket(multiplayerMode.serverURI);
                         onlineConnection.socket.onopen = function () {
@@ -7886,7 +7914,7 @@ window.addEventListener("load", function () {
                         };
                         onlineConnection.socket.onclose = function () {
                             if (currentMode == Modes.MULTIPLAYER) {
-                                if (reconnect > maxReconnect || onlineConnection.gameKey == "" || !onlineConnection.run) {
+                                if (reconnect > maxReconnect || onlineConnection.gameKey == "" || !onlineConnection.joined) {
                                     showNewGameLink();
                                     notify("#canvas-notifier", getString("appScreenTeamplayGameEnded", "."), NotificationPriority.High, 900, null, null, client.height);
                                 } else {
@@ -7979,6 +8007,7 @@ window.addEventListener("load", function () {
                                         break;
                                     case "connect":
                                         if (json.errorLevel === ERROR_LEVEL_OKAY) {
+                                            onlineConnection.joined = true;
                                             onlineConnection.locomotive = true;
                                             const connectData = JSON.parse(json.data);
                                             onlineConnection.gameId = connectData.id;
@@ -8011,6 +8040,7 @@ window.addEventListener("load", function () {
                                     case "join":
                                         if (json.sessionId == onlineConnection.sessionId) {
                                             if (json.errorLevel === ERROR_LEVEL_OKAY) {
+                                                onlineConnection.joined = true;
                                                 onlineConnection.locomotive = false;
                                                 showStartGame(json.data);
                                             } else {
@@ -8076,21 +8106,7 @@ window.addEventListener("load", function () {
                                                     }
                                                     break;
                                                 case "run":
-                                                    onlineConnection.run = true;
-                                                    onlineConnection.stop = false;
-                                                    onlineConnection.paused = false;
-                                                    onlineConnection.syncing = false;
-                                                    multiplayerMode.waitingClock.visible = false;
-                                                    if (multiplayerMode.syncRequestTimeout !== undefined && multiplayerMode.syncRequestTimeout !== null) {
-                                                        clearTimeout(multiplayerMode.syncRequestTimeout);
-                                                    }
-                                                    if (onlineConnection.locomotive) {
-                                                        multiplayerMode.syncRequestTimeout = setTimeout(sendSyncRequest, multiplayerMode.syncInterval);
-                                                    }
-                                                    var parent = document.querySelector<HTMLElement>("#game");
-                                                    var elem = parent.querySelector<HTMLElement>("#game-gameplay");
-                                                    resetForElement(parent, elem);
-                                                    calcMenusAndBackground("resize");
+                                                    runGame();
                                                     break;
                                             }
                                         }
@@ -8242,6 +8258,11 @@ window.addEventListener("load", function () {
                                         break;
                                     case "leave":
                                         notify("#canvas-notifier", json.sessionName + ": " + getString("appScreenTeamplayTeammateLeft", "."), NotificationPriority.High, 900, null, null, getNotificationSpace());
+                                        // Before the start the game ends with the teammate: nothing
+                                        // to reconnect to
+                                        if (json.errorLevel === ERROR_LEVEL_ERROR) {
+                                            onlineConnection.gameKey = "";
+                                        }
                                         break;
                                     case "chat-msg":
                                         chatInnerNone.style.display = "none";
@@ -8285,6 +8306,23 @@ window.addEventListener("load", function () {
                                             reconnect = maxReconnect + 1;
                                         } else {
                                             reconnect = 0;
+                                            // The game's state, which older servers do not send:
+                                            // meanwhile teammates may have joined or got ready, or
+                                            // the game started without the message reaching the app
+                                            if (json.data) {
+                                                const state = JSON.parse(json.data);
+                                                if (state.running) {
+                                                    if (!onlineConnection.run) {
+                                                        runGame();
+                                                    }
+                                                } else if (!state.ready && state.teamSize > 1) {
+                                                    showStartGame(state.teamSize.toString());
+                                                    if (onlineConnection.autoJoin && state.readySize > 0) {
+                                                        onlineConnection.autoJoin = false;
+                                                        onlineConnection.send("start");
+                                                    }
+                                                }
+                                            }
                                         }
                                         break;
                                     case "unknown":
@@ -8300,7 +8338,7 @@ window.addEventListener("load", function () {
                         };
                         onlineConnection.socket.onerror = function () {
                             if (currentMode == Modes.MULTIPLAYER) {
-                                if (reconnect > maxReconnect || onlineConnection.gameKey == "" || !onlineConnection.run) {
+                                if (reconnect > maxReconnect || onlineConnection.gameKey == "" || !onlineConnection.joined) {
                                     showNewGameLink();
                                     notify(
                                         "#canvas-notifier",
@@ -9235,6 +9273,14 @@ window.addEventListener("load", function () {
 window.addEventListener("error", function () {
     onlineConnection.socket?.close();
     audioControl.stopAll();
+});
+
+// Leaving the page for good ends a game that has not started yet at once; a page the browser
+// keeps to come back to (e.g. after an accidental navigation) may still rejoin
+window.addEventListener("pagehide", function (event) {
+    if (!event.persisted && onlineConnection.socket?.readyState == WebSocket.OPEN) {
+        onlineConnection.send("leave");
+    }
 });
 
 window.addEventListener("popstate", function (event) {
