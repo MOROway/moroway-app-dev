@@ -326,6 +326,8 @@ versions:
     11.0.3:
         general: |
             Keep the board and controls clear of screen cutouts and system bars.
+            Multiplayer: Reconnect also before the game starts, e.g. after sharing the game link.
+            Multiplayer: One minute to come back after a connection loss; teammates learn at once when someone leaves on purpose.
         android: |
             The game uses the whole screen again.
         oc: |
