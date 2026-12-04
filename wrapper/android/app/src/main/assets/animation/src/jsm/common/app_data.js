@@ -14,14 +14,14 @@ const APP_DATA = {
         // @ts-ignore
         patch: 3,
         // @ts-ignore
-        beta: 2,
+        beta: 0,
         date: {
             // @ts-ignore
             year: 2026,
             // @ts-ignore
-            month: 11,
+            month: 12,
             // @ts-ignore
-            day: 22
+            day: 4
         }
     },
     platform: "android",

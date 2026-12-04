@@ -8,7 +8,7 @@ android {
         applicationId = "appinventor.ai_Jonathan_Herrmann_Engel.MOROway"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1100032
+        versionCode = 1100034
         versionName = "11.0.3"
     }
     buildTypes {
