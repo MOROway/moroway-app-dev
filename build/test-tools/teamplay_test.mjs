@@ -141,8 +141,10 @@ class Player {
 async function appCreates(name) {
     await open(`mode=multiplayer&playername=${name}`);
     check(`${name} (app) shows the game link`, await until(`!!document.querySelector("#setup-start-gamelink")?.textContent && ${shown("#setup-start")}`, 20000));
-    const params = new URL(await evaluate(`document.querySelector("#setup-start-gamelink").textContent`)).searchParams;
-    return {id: Number(params.get("id")), key: params.get("key")};
+    const link = new URL(await evaluate(`document.querySelector("#setup-start-gamelink").textContent`));
+    // Debug builds link with query parameters, release builds with the path /<id>/<key>
+    const [id, key] = link.searchParams.has("id") ? [link.searchParams.get("id"), link.searchParams.get("key")] : link.pathname.split("/").filter((part) => part);
+    return {id: Number(id), key};
 }
 async function playerCreates(name) {
     const player = await new Player(name).hello();

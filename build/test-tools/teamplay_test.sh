@@ -19,13 +19,14 @@ PORT_TOMCAT=8790
 rm -rf "${OUT:?}"
 mkdir -p "$OUT"/web "$OUT"/tomcat/{conf,logs,temp,work,webapps/ROOT/WEB-INF/{classes,lib}}
 
-# App: a copy whose server link points to the proxy in teamplay_test.mjs
+# App: a copy whose server link points to the proxy in teamplay_test.mjs, unencrypted also in a
+# release build
 if [ -z "$SERVE" ]; then
     (cd "$REPO/build" && bash build.sh -p web -d 1 2>&1 | tail -1)
 fi
 cp -aL "${SERVE:-$REPO/out/web/latest}"/. "$OUT/web/" || exit 1
-sed -i 's#protocol + "://[^"]*"#protocol + "://127.0.0.1:8791"#' \
-    "$OUT/web/src/jsm/common/web_tools.js"
+sed -i -e 's#protocol + "://[^"]*"#protocol + "://127.0.0.1:8791"#' \
+    -e 's#\["WebSocket"\] = "wss"#["WebSocket"] = "ws"#' "$OUT/web/src/jsm/common/web_tools.js"
 
 # Server
 BASE=$OUT/tomcat
