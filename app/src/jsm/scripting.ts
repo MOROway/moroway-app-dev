@@ -8333,7 +8333,7 @@ window.addEventListener("load", function () {
                                 if (APP_DATA.debug) {
                                     console.error(error);
                                 }
-                                notify("#canvas-notifier", getString("appScreenTeamplayMsgError", "."), NotificationPriority.High, 900, null, null, getNotificationSpace());
+                                notify("#canvas-notifier", getString("appScreenTeamplayMsgError"), NotificationPriority.High, 900, null, null, getNotificationSpace());
                             }
                         };
                         onlineConnection.socket.onerror = function () {
