@@ -9,5 +9,5 @@
     <string name="a_jserror_text">Es tut uns sehr leid, aber ein schwerweigender JavaScript-Fehler ist aufgetreten. Diese App basiert auf einer Progressive Web App und nutzt neuere Web Standards. Diese Webseiten-Komponenten werden mit einem Android WebView in die Anwendung geladen. Bitte versuchen Sie, diese Komponente über den Play Store upzudaten, indem Sie den Button unten anklicken.</string>
     <string name="a_jserror_text2">Wenn das Update nicht weitergeholfen hat, senden Sie uns bitte ein Feedback inklusive der unten angezeigten Informationen (welche sie hier kopieren und im Feedbackformular einfügen können)</string>
     <string name="a_g1_again">Nochmal spielen…</string>
-    <string name="d_update_text">Neue Funktionen:\n\n%1$s\n\nWeiterhin viel Fahrspaß zu haben wünscht MOROway!</string>
+    <string name="d_update_text">Neue Funktionen:\n\n%1$s</string>
 </resources>

@@ -13,8 +13,7 @@ versions:
         general: |
             {{0}} Ein zweites Auto wurde hinzugefügt.
             Beide Autos sind nun steuerbar.
-            Verbesserter TGV-Pfad in umgekehrter Richtung.
-            Verbesserter Pfad für das erste Auto.
+            Verbesserte Pfade.
     3.1.0:
         general: |
             Erste Version eines Infotextes.
@@ -22,7 +21,6 @@ versions:
         general: |
             Ein Intro mit dem MOROway Logo wurde eingebaut.
             Beide Züge sind individuell steuerbar.
-            Steuerung des Infotext wurde ergänzt.
     4.0.0:
         general: |
             {{0}} Update von Action-Script 2 auf Action-Script 3.
@@ -190,17 +188,23 @@ versions:
     8.1.4:
         android: |
             Verbesserte In-App-Navigation und Nutzererfahrung.
+        snap: |
+            Electron Version aktualisiert.
     8.1.8:
         android: |
             Vereinfachte Einstellungen.
             Dies ist die letzte Version, die Android 5 und 6 unterstützt.
         oc: |
             Dies ist die letzte Version, die Android 5 und 6 unterstützt.
+        snap: |
+            Electron Version aktualisiert.
     9.0.0:
         general: |
             {{0}} 3D-Ansicht.
         oc: |
             Aktualisierung von Apache Cordova Android auf Version 12.0.1.
+        snap: |
+            Electron Version aktualisiert.
     9.0.2:
         android: |
             Demo-Modus kann nun konfiguriert werden.
@@ -275,6 +279,8 @@ versions:
     7.3.1:
         snap: |
             Kleinere Verbesserungen der Nutzererfahrung
+        web: |
+            Ubuntu Snap Store Link hinzugefügt
     7.3.2:
         snap: |
             Kleinere Verbesserungen der Nutzererfahrung
@@ -288,6 +294,16 @@ versions:
         general: |
             Verhindern einer möglichen Extra-Runde beim Einparken des weißen Autos
             Kleinere Verbesserungen der Nutzererfahrung
+    7.4.6:
+        general: |
+            Farben des Hintergrundbildes verbessert
+    9.1.7:
+        general: |
+            Kleinere Verbesserungen am 3D Hintergrund.
+    7.4.1:
+        general: |
+            Graphische Hilfe an neue Nutzeroberflächenelemente angepasst.
+            Verbesserte Berührungsgesten bei den klassischen Steuerelemente.
 hints:
     1.0.0:
         general: |
