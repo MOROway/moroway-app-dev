@@ -302,3 +302,5 @@
     fixes: true
 11.0.4:
   year: 2026
+  general:
+    translations: true
