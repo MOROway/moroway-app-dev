@@ -227,12 +227,26 @@
 	],
 	"helpScreenGeneralGestures": "Gestes {{0}}",
 	"helpScreenGeneralGesturesPs": [
-		"Pour faire un zoom avant et arrière, vous avez plusieurs options : « control »-touche + « + » /« -», « control »-touche + molette de souris et le geste de pincement.",
-		"Pour modifier les détails de l’affichage du zoom, vous pouvez utiliser les touches fléchées ou cliquer/toucher l’arrière-plan, maintenir la touche enfoncée et déplacer.",
-		"Pour réinitialiser le facteur de zoom, vous pouvez utiliser la touche « control » + « 0 » ou appuyer deux fois sur l’arrière-plan.",
-		"Dans la vue 3D, vous pouvez également incliner la vue en utilisant la touche « contrôle » et une touche « flèche », cliquer et maintenir la molette de la souris enfoncée + déplacer la souris ou déplacer deux doigts parallèlement (toucher uniquement).",
-		"Dans la vue 3D, vous pouvez réinitialiser l’inclinaison en double-cliquant ou en appuyant sur la zone noire à côté du jeu.",
-		"Dans la vue 3D, tous les gestes sont disponibles uniquement en mode caméra."
+		"Pour effectuer un zoom avant ou arrière vous pouvez utiliser la touche Control + la molette de la souris, ou le geste de pincement.",
+		"Pour modifier les détails de l’affichage du zoom, vous pouvez cliquer/toucher l’arrière-plan, maintenir la touche enfoncée et déplacer.",
+		"Pour réinitialiser le facteur de zoom, vous pouvez appuyer deux fois sur l’arrière-plan.",
+		"Dans la vue 3D, vous pouvez également incliner la vue en cliquant et en maintenant la molette de la souris + en déplaçant la souris ou en déplaçant deux doigts parallèlement (tactile uniquement).",
+		"De plus, dans la vue 3D, vous pouvez faire pivoter la vue en utilisant la touche « Maj », cliquer et maintenir la molette de la souris + déplacer la souris vers la gauche/droite ou en tournant deux doigts (tactile uniquement).",
+		"Dans la vue 3D, vous pouvez réinitialiser l’inclinaison et la rotation en double-cliquant ou en maintenant la zone noire à côté du jeu.",
+		"Dans la vue 3D, tous les gestes sont disponibles uniquement en mode caméra vue aérienne."
+	],
+	"helpScreenGeneralKeyboard": "Clavier {{0}}",
+	"helpScreenGeneralKeyboardIcon": "⌨️",
+	"helpScreenGeneralKeyboardPs": [
+		null,
+		"Les touches fléchées changent le détail d’affichage du zoom.",
+		null,
+		"Dans la vue 3D, le zoom, le déplacement, l’inclinaison et la rotation sont disponibles uniquement en mode de caméra vue aérienne.",
+		"La touche « espace » bascule entre les vues 2D et 3D.",
+		null,
+		null,
+		"“/” ouvre les commandes texte.",
+		"La touche « Échap » quitte le mode démo et ferme le tchat en mode multijoueur."
 	],
 	"helpScreenGeneralTeamplay": "Mode multijoueur {{0}}",
 	"helpScreenGeneralTeamplayPs": [
@@ -244,11 +258,11 @@
 	],
 	"helpScreenGeneralTrains": "Trains {{0}}",
 	"helpScreenGeneralTrainsPs": [
-		"Vous pouvez faire fonctionner sept trains : une machine à vapeur, deux trains à grande vitesse, un rail-bus, un train local, une voiture de rue et un train de marchandises américain. Démarrer ou arrêter un train en touchant/cliquant dessus. Appuyer et maintenir/double-cliquer sur un train pour changer sa direction.",
+		"Vous pouvez faire fonctionner huit trains : une machine à vapeur, deux trains à grande vitesse, un rail-bus, un train local, une voiture de rue, un train de marchandises américain, et une locomotive de manœuvre. Démarrer ou arrêter un train en touchant/cliquant dessus. Appuyer et maintenir/double-cliquer sur un train pour changer sa direction.",
 		"Pour naviguer en utilisant une « IU classique » (vue 2D seulement), sélectionnez un train en touchant/cliquant sur le bouton en bas à gauche. Démarrer ou arrêter le train sélectionné en actionnant le transformateur.",
 		"Sur les appareils plus grands, vous pouvez également contrôler la vitesse des trains à l’aide du transformateur. Les petits appareils utilisent une vitesse moyenne, mais vous pouvez zoomer sur le transformateur pour éviter cette restriction.",
 		"Pour changer la direction d’un train, utilisez le symbole de flèche dans le coin inférieur droit du transformateur ; cela n’est pas possible sur les petits appareils.",
-		"Pour les trains tournés à l’aide de la boucle de virage, l’affichage de direction doit être lu en sens inverse partout.",
+		"Pour les trains qui font demi-tour en utilisant l’une des deux boucles de virage, l’affichage de la direction doit être lu inversé partout.",
 		"Vous pouvez tourner certains interrupteurs. Appuyez/cliquez et maintenez le bouton d’arrière-plan enfoncé pour localiser les interrupteurs. Appuyez/cliquez sur un interrupteur pour le tourner. Le train prend la voie rouge ou verte.",
 		"Vous pouvez accéder à un centre de contrôle de train en touchant avec trois doigts / en cliquant avec le bouton droit sur l’arrière-plan. Vous pouvez également utiliser l’icône du menu des options sous le modèle virtuel.",
 		"Dans le mode de caméra 3D « suivre le train », vous pouvez contrôler le train actuel à l’aide des commandes situées dans le coin supérieur droit."
@@ -330,7 +344,8 @@
 	"optInfo_morowayApp_alwaysShowSelectedTrain": "Nécessite « IU classique ». Ne fonctionne pas sur les petits écrans.",
 	"optInfo_morowayApp_classicUI": "Nécessite vue 2D.",
 	"optInfo_morowayApp_cursorascircle": "Ne fonctionne pas sur les écrans tactiles. Nécessite une vue 2D.",
-	"optInfo_morowayApp_saveGame": "Ignoré dans les jeux multijoueurs.",
+	"optInfo_morowayApp_lockOrientationLandscape": "Ne fonctionne pas sur les tablettes ni les pliables dépliés.",
+	"optInfo_morowayApp_saveGame": "Ignoré en mode multijoueurs.",
 	"optInfo_morowayApp_showNotifications": "Certaines notifications sont affichées même si elles sont désactivées. Ne fonctionne pas sur certains formats d’affichage.",
 	"optInfo_morowayApp_startDemoMode": "Vous pouvez quitter le mode de démonstration en appuyant/cliquant et en maintenant la touche ou en utilisant la touche « Échap ».",
 	"optLangSelectChange": "Préférences enregistrées - recharger l’application pour appliquer",
