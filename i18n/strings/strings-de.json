@@ -23,7 +23,7 @@
 	"appScreenCarStepsBack": "{{0}} setzt zurück",
 	"appScreenControlCenterSpeedOff": "gestoppt",
 	"appScreenControlCenterTitle": "Zugkontrollzentrum",
-	"appScreenDemoModeEnterDialogText": "Sie können den Demo-Modus verlassen durch Touchen/Klicken und Halten oder mit Hilfe der „Escape“-Taste.",
+	"appScreenDemoModeEnterDialogText": "Sie können den Demo-Modus verlassen durch Berühren/Klicken und Halten oder mit Hilfe der „Escape“-Taste.",
 	"appScreenFurtherInformation": "Mehr Informationen",
 	"appScreenGraphicalInfo": "Graphische Info",
 	"appScreenGraphicalInfoList": [
@@ -226,16 +226,16 @@
 	"helpScreenGeneral": "Allgemeines",
 	"helpScreenGeneralCars": "Autos {{0}}",
 	"helpScreenGeneralCarsPs": [
-		"Sie können die drei links neben dem Bahnhof geparkten Autos (gelbes Cabrio, rotes Cabrio, weißer VW-Bus) jeweils per Klick auf das Fahrzeug zum Fahren bringen. Um alle Autos automatisch fahren zu lassen, aktivieren Sie durch Touchen und halten bzw. Doppelklicken eines Autos den automatischen Modus.",
-		"Sofern sie den automatischen Modus nicht aktiviert haben lassen sich die Autos getrennt per Klick starten und stoppen. Starten Sie mehrere Autos, riskieren Sie einen Frontalzusammenstoß. Um die betroffenen Autos hiernach erneut starten zu können, setzten Sie ein Auto durch Touchen und halten bzw. Doppelklicken des Autos zurück.",
-		"Touchen oder Klicken auf den leeren Parkplatz eines angehaltenen Autos bringt es dorthin zurück.",
+		"Sie können die drei links neben dem Bahnhof geparkten Autos (gelbes Cabrio, rotes Cabrio, weißer VW-Bus) jeweils per Klick auf das Fahrzeug zum Fahren bringen. Um alle Autos automatisch fahren zu lassen, aktivieren Sie durch Berühren und Halten bzw. Doppelklicken eines Autos den automatischen Modus.",
+		"Sofern sie den automatischen Modus nicht aktiviert haben lassen sich die Autos getrennt per Klick starten und stoppen. Starten Sie mehrere Autos, riskieren Sie einen Frontalzusammenstoß. Um die betroffenen Autos hiernach erneut starten zu können, setzten Sie ein Auto durch Berühren und Halten bzw. Doppelklicken des Autos zurück.",
+		"Touch oder Klick auf den leeren Parkplatz eines angehaltenen Autos bringt es dorthin zurück.",
 		"Sie können ein Autokontrollzentrum aufrufen durch Drei-Finger-Touch / Rechtsklick auf den Hintergrund des Zugkontrollzentrums. Alternativ können Sie auch das Symbol im Optionsmenü unter der Anlage verwenden.",
 		"Im „Auto folgen“ Kameramodus der 3D-Ansicht können Sie automatischen oder manuellen Modus auswählen, den automatischen Modus pausieren bzw. beenden oder das aktuelle Auto im manuellen Modus steuern mit den Schaltflächen in der Ecke oben rechts."
 	],
 	"helpScreenGeneralGestures": "Gesten {{0}}",
 	"helpScreenGeneralGesturesPs": [
 		"Um zu zoomen können Sie „Steuerungstaste“ + Mausrad oder die Pinch-Touch-Geste (Finger auseinander bzw. zusammen ziehen) nutzen.",
-		"Um den gezoomten Bildausschnitt zu ändern, können Sie auf den Hintergrund der Anlage klicken / touchen, halten und bewegen.",
+		"Um den gezoomten Bildausschnitt zu ändern, können Sie auf den Hintergrund der Anlage klicken / berühren, halten und bewegen.",
 		"Um den Zoom-Faktor zurückzusetzen, können Sie einen Doppel-Touch auf den Hintergrund der Anlage nutzen.",
 		"In der 3D-Ansicht können Sie die Anlage auch neigen mit Mausrad klicken und halten + Maus bewegen oder der parallelen Bewegung zweier Finger (nur Touch).",
 		"In der 3D-Ansicht können Sie die Anlage zudem drehen mit „Umschalttaste“ + Mausrad klicken und halten + Maus nach links/rechts bewegen oder dem Drehen zweier Finger (nur Touch).",
@@ -264,7 +264,7 @@
 	],
 	"helpScreenGeneralTrains": "Eisenbahnen {{0}}",
 	"helpScreenGeneralTrainsPs": [
-		"Sie können zur Zeit acht Züge steuern: Eine Dampflok, einen TGV Duplex, einen Schienen-Straßen-Bus, einen Thalys, einen Regionalzug, eine Straßenbahn, einen amerikanischen Güterzug und eine Rangierlok. Das Starten bzw. Stoppen eines Zuges erfolgt durch Touch bzw. Klick auf den gewünschten Zug oder mit Hilfe der ausblendbaren klassischen Steuerelemente. Um einen Zug zu wenden, halten Sie den Zug an und touchen und halten bzw. doppelklicken Sie ihn.",
+		"Sie können zur Zeit acht Züge steuern: Eine Dampflok, einen TGV Duplex, einen Schienen-Straßen-Bus, einen Thalys, einen Regionalzug, eine Straßenbahn, einen amerikanischen Güterzug und eine Rangierlok. Das Starten bzw. Stoppen eines Zuges erfolgt durch Touch bzw. Klick auf den gewünschten Zug oder mit Hilfe der ausblendbaren klassischen Steuerelemente. Um einen Zug zu wenden, halten Sie den Zug an und berühren und halten bzw. doppelklicken Sie ihn.",
 		"Um mittels der klassischen Steuerelemente (nur 2D-Ansicht) zu steuern, wählen Sie zunächst einen Zug aus, indem Sie den Schalter unten links im App-Bildschirm betätigen, bis der Name des gewünschten Zuges eingeblendet wird. Durch Anklicken des Transformators unten rechts im App-Bildschirm wird der jeweils ausgewählte Zug gestartet und gestoppt. Ob ein Zug fahrbereit ist, lässt sich an der roten Leuchte am Transformator ablesen.",
 		"Wenn Sie einen größeren Bildschirm verwenden, so können Sie die Geschwindigkeit des Zuges beeinflussen, indem Sie den Regler des Transformators an die gewünschte Position ziehen, ihn an unterschiedlichen Stellen anklicken oder über ihm am Mausrad drehen. Auf kleinen Bildschirmen wird unabhängig hiervon eine mittlere Geschwindigkeit eingestellt. Sie können diese Beschränkung durch Heranzoomen des Transformators umgehen.",
 		"Um die Richtung des jeweils ausgewählten Zuges am Transformator zu ändern, klicken Sie auf das Symbol mit den gespiegelten Pfeilen unten rechts im Transformator an. Die ausgewählte Richtung wird relativ zu den unteren Gleisen hervorgehoben. Wenn der Zug nicht komplett angehalten ist, kann die Richtung nicht gewechselt werden und das Pfeilsymbol ist ausgeblichen. Auf kleineren Bildschirmen kann die Richtung hier nicht verändert werden.",
@@ -355,7 +355,7 @@
 	"optInfo_morowayApp_lockOrientationLandscape": "Funktioniert nicht auf Tablets und aufgeklappten Foldables.",
 	"optInfo_morowayApp_saveGame": "Wird im Mehrspielermodus ignoriert.",
 	"optInfo_morowayApp_showNotifications": "Einige Benachrichtigungen werden trotz Deaktivierung dieser Einstellung angezeigt. Funktioniert nicht auf einigen Bildschirm-Seitenverhältnissen.",
-	"optInfo_morowayApp_startDemoMode": "Sie können den Demo-Modus verlassen durch Touchen/Klicken und Halten oder mit Hilfe der „Escape“-Taste.",
+	"optInfo_morowayApp_startDemoMode": "Sie können den Demo-Modus verlassen durch Berühren/Klicken und Halten oder mit Hilfe der „Escape“-Taste.",
 	"optLangSelectChange": "Sprachwahl gespeichert - Neuladen, um anzuwenden",
 	"optLangSelectChangeButton": "Neuladen",
 	"optLangSelectInfo": "Sprache wählen (erfordert Neuladen)",
@@ -375,6 +375,7 @@
 	"platformOcAppUpdateYes": "Ansehen",
 	"platformSnapAppExit": "App verlassen",
 	"whatsNewScreenPatchesDetail": "Details zu Patches",
+	"whatsNewScreenPatchesPatch": "Patch {{0}}",
 	"whatsNewScreenVersionIsNew": "Neu",
 	"whatsNewScreenVersionNumber": "Version {{0}}",
 	"whatsNewScreenVersionNumberMinor": "Neu in Version {{0}}.{{1}}"
