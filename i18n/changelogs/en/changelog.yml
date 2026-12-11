@@ -325,8 +325,8 @@ versions:
             Mute sound while another app has the focus (split screen).
     11.0.3:
         general: |
-            Keep the board and controls clear of screen cutouts and system bars.
-            Zoom, tilt and rotation of the 3D view stay when the window changes size.
+            Board and controls respect screen cutouts and system bars.
+            Zoom, tilt and rotation stay after window resize.
             Multiplayer: Reconnect also before the game starts, e.g. after sharing the game link.
             Multiplayer: One minute to come back after a connection loss; teammates learn at once when someone leaves on purpose.
         android: |
