@@ -150,8 +150,7 @@ abstract class WebActivity : MOROwayActivity() {
     }
 
     // Rounded screen corners hide the outer corner of a control along an edge and make it hard to
-    // reach: keep it clear sideways by half the larger radius of the side's two corners (at the top
-    // and bottom that would only lift it off the edge)
+    // reach: keep it clear by half the radius, on each side the larger radius of its two corners
     private fun getRoundedCornerUnsafeArea(insets: WindowInsetsCompat): Insets {
         val windowInsets = insets.toWindowInsets()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || windowInsets == null) {
@@ -165,9 +164,9 @@ abstract class WebActivity : MOROwayActivity() {
         ).map { (windowInsets.getRoundedCorner(it)?.radius ?: 0) * 0.5 }
         return Insets.of(
             max(radii[0], radii[3]).toInt(),
-            0,
+            max(radii[0], radii[1]).toInt(),
             max(radii[1], radii[2]).toInt(),
-            0
+            max(radii[2], radii[3]).toInt()
         )
     }
 
