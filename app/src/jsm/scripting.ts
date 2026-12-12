@@ -927,18 +927,38 @@ function drawMenu(state: "load" | "reload" | "resize" | "items-change" | "settin
                     menus.infoOverlay.overlayText.textContent = getString(["appScreenGraphicalInfoList", parseInt(target.textContent!, 10) - 1]);
                     menus.infoOverlay.overlayText.style.display = "flex";
                     while (menus.infoOverlay.overlayText.offsetWidth < menus.infoOverlay.overlayText.scrollWidth) {
-                        var fontSize = getComputedStyle(menus.infoOverlay.overlayText).getPropertyValue("font-size");
-                        menus.infoOverlay.overlayText.style.fontSize = parseFloat(fontSize.substring(0, fontSize.length - 2)) * 0.9 + "px";
+                        menus.infoOverlay.overlayText.style.fontSize =
+                            0.9 *
+                                parseFloat(
+                                    getComputedStyle(menus.infoOverlay.overlayText)
+                                        .getPropertyValue("font-size")
+                                        .replaceAll(/[^0-9.]/g, "")
+                                ) +
+                            "px";
                     }
                     var overlayTextHeight = menus.infoOverlay.overlayText.offsetHeight;
                     menus.infoOverlay.overlayText.style.height =
                         Math.max(
                             client.y -
-                                client.unsafeArea.top -
+                                parseFloat(
+                                    getComputedStyle(menus.infoOverlay.overlayText)
+                                        .getPropertyValue("padding-top")
+                                        .replaceAll(/[^0-9.]/g, "")
+                                ) -
+                                parseFloat(
+                                    getComputedStyle(menus.infoOverlay.overlayText)
+                                        .getPropertyValue("padding-bottom")
+                                        .replaceAll(/[^0-9.]/g, "")
+                                ) -
+                                parseFloat(
+                                    getComputedStyle(menus.infoOverlay.overlayText)
+                                        .getPropertyValue("border-top-width")
+                                        .replaceAll(/[^0-9.]/g, "")
+                                ) -
                                 parseFloat(
                                     getComputedStyle(menus.infoOverlay.overlayText)
                                         .getPropertyValue("border-bottom-width")
-                                        .replaceAll(/[^0-9]/g, "")
+                                        .replaceAll(/[^0-9.]/g, "")
                                 ),
                             overlayTextHeight
                         ) + "px";
