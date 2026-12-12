@@ -931,7 +931,7 @@ function drawMenu(state: "load" | "reload" | "resize" | "items-change" | "settin
                         menus.infoOverlay.overlayText.style.fontSize = parseFloat(fontSize.substring(0, fontSize.length - 2)) * 0.9 + "px";
                     }
                     var overlayTextHeight = menus.infoOverlay.overlayText.offsetHeight;
-                    menus.infoOverlay.overlayText.style.height = Math.max(client.y - client.unsafeArea.top, overlayTextHeight) + "px";
+                    menus.infoOverlay.overlayText.style.height = Math.max(client.y - client.unsafeArea.top - 2 /* 2px = Border Bottom */, overlayTextHeight) + "px";
                     menus.infoOverlay.textTimeout = setTimeout(function () {
                         if (menus.infoOverlay.scaleInterval != undefined && menus.infoOverlay.scaleInterval != null) {
                             clearInterval(menus.infoOverlay.scaleInterval);
