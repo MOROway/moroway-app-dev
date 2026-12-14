@@ -926,7 +926,8 @@ function drawMenu(state: "load" | "reload" | "resize" | "items-change" | "settin
                     menus.infoOverlay.focus = Number(target.textContent);
                     menus.infoOverlay.overlayText.textContent = getString(["appScreenGraphicalInfoList", parseInt(target.textContent!, 10) - 1]);
                     menus.infoOverlay.overlayText.style.display = "flex";
-                    while (menus.infoOverlay.overlayText.offsetWidth < menus.infoOverlay.overlayText.scrollWidth) {
+                    var fontSizeRun = 0;
+                    while (menus.infoOverlay.overlayText.offsetWidth < menus.infoOverlay.overlayText.scrollWidth && fontSizeRun < 100) {
                         menus.infoOverlay.overlayText.style.fontSize =
                             0.9 *
                                 parseFloat(
@@ -935,6 +936,7 @@ function drawMenu(state: "load" | "reload" | "resize" | "items-change" | "settin
                                         .replaceAll(/[^0-9.]/g, "")
                                 ) +
                             "px";
+                        fontSizeRun++;
                     }
                     var overlayTextHeight = menus.infoOverlay.overlayText.offsetHeight;
                     menus.infoOverlay.overlayText.style.height =
