@@ -3447,11 +3447,7 @@ function drawObjects(): void {
                 contextForeground.save();
                 contextForeground.translate(three.followCamControls.x, three.followCamControls.y);
                 contextForeground.beginPath();
-                if (contextForeground.roundRect) {
-                    contextForeground.roundRect(0, 0, three.followCamControls.width, three.followCamControls.draggingAreaHeight, three.followCamControls.draggingAreaRadius);
-                } else {
-                    contextForeground.rect(0, 0, three.followCamControls.width, three.followCamControls.draggingAreaHeight);
-                }
+                contextForeground.roundRect(0, 0, three.followCamControls.width, three.followCamControls.draggingAreaHeight, three.followCamControls.draggingAreaRadius);
                 contextForeground.fillStyle = trains[three.followObject].crash ? "rgba(255,150,150,0.2)" : "rgba(255,255,255,0.2)";
                 contextForeground.fill();
                 contextForeground.strokeStyle = "white";
@@ -3462,11 +3458,7 @@ function drawObjects(): void {
                 contextForeground.translate(three.followCamControls.x, three.followCamControls.y);
                 contextForeground.beginPath();
                 const currentSpeed = (trains[three.followObject].currentSpeedInPercent == undefined || !trains[three.followObject].move || trains[three.followObject].accelerationSpeed < 0 ? 0 : Math.round(trains[three.followObject].currentSpeedInPercent)) / 100;
-                if (contextForeground.roundRect) {
-                    contextForeground.roundRect(0, three.followCamControls.draggingAreaHeight * (1 - currentSpeed), three.followCamControls.width, three.followCamControls.draggingAreaHeight * currentSpeed, [Math.max(0, three.followCamControls.draggingAreaHeight * currentSpeed - (three.followCamControls.draggingAreaHeight - three.followCamControls.draggingAreaRadius)), Math.max(0, three.followCamControls.draggingAreaHeight * currentSpeed - (three.followCamControls.draggingAreaHeight - three.followCamControls.draggingAreaRadius)), three.followCamControls.draggingAreaRadius, three.followCamControls.draggingAreaRadius]);
-                } else {
-                    contextForeground.rect(0, three.followCamControls.draggingAreaHeight * (1 - currentSpeed), three.followCamControls.width, three.followCamControls.draggingAreaHeight * currentSpeed);
-                }
+                contextForeground.roundRect(0, three.followCamControls.draggingAreaHeight * (1 - currentSpeed), three.followCamControls.width, three.followCamControls.draggingAreaHeight * currentSpeed, [Math.max(0, three.followCamControls.draggingAreaHeight * currentSpeed - (three.followCamControls.draggingAreaHeight - three.followCamControls.draggingAreaRadius)), Math.max(0, three.followCamControls.draggingAreaHeight * currentSpeed - (three.followCamControls.draggingAreaHeight - three.followCamControls.draggingAreaRadius)), three.followCamControls.draggingAreaRadius, three.followCamControls.draggingAreaRadius]);
                 contextForeground.fillStyle = "rgba(255,255,255,0.3)";
                 contextForeground.fill();
                 contextForeground.restore();
@@ -5560,29 +5552,23 @@ const audioControl: any = {
             }
         }
         function createTrainAudio(cTrainNumber: number): void {
-            try {
-                fetch("./assets/audio_asset_" + cTrainNumber + "." + soundFileExtension)
-                    .then((response) => {
-                        if (response.ok) {
-                            return response.arrayBuffer();
-                        }
-                        throw new Error("response not ok");
-                    })
-                    .then((response) => {
-                        audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
-                            createAudio("train", cTrainNumber, buffer, 0);
-                        });
-                    })
-                    .catch((error) => {
-                        if (APP_DATA.debug) {
-                            console.error("Fetch-Error:", error);
-                        }
+            fetch("./assets/audio_asset_" + cTrainNumber + "." + soundFileExtension)
+                .then((response) => {
+                    if (response.ok) {
+                        return response.arrayBuffer();
+                    }
+                    throw new Error("response not ok");
+                })
+                .then((response) => {
+                    audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
+                        createAudio("train", cTrainNumber, buffer, 0);
                     });
-            } catch (e) {
-                if (APP_DATA.debug) {
-                    console.error(e);
-                }
-            }
+                })
+                .catch((error) => {
+                    if (APP_DATA.debug) {
+                        console.error("Fetch-Error:", error);
+                    }
+                });
         }
         const soundFileExtension = "{{sound_file_extension}}";
         if (audio.context) {
@@ -5597,46 +5583,40 @@ const audioControl: any = {
             audio.gainNode.train = [];
             audio.source = {};
             audio.source.train = [];
-            try {
-                fetch("./assets/audio_asset_crash." + soundFileExtension)
-                    .then((response) => {
+            fetch("./assets/audio_asset_crash." + soundFileExtension)
+                .then((response) => {
+                    if (response.ok) {
                         return response.arrayBuffer();
-                    })
-                    .catch((error) => {
-                        if (APP_DATA.debug) {
-                            console.error("Fetch-Error:", error);
-                        }
-                    })
-                    .then((response) => {
-                        audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
-                            createAudio("trainCrash", null, buffer, 1);
-                        });
+                    }
+                    throw new Error("response not ok");
+                })
+                .then((response) => {
+                    audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
+                        createAudio("trainCrash", null, buffer, 1);
                     });
-            } catch (e) {
-                if (APP_DATA.debug) {
-                    console.error(e);
-                }
-            }
-            try {
-                fetch("./assets/audio_asset_switch." + soundFileExtension)
-                    .then((response) => {
+                })
+                .catch((error) => {
+                    if (APP_DATA.debug) {
+                        console.error("Fetch-Error:", error);
+                    }
+                });
+            fetch("./assets/audio_asset_switch." + soundFileExtension)
+                .then((response) => {
+                    if (response.ok) {
                         return response.arrayBuffer();
-                    })
-                    .catch((error) => {
-                        if (APP_DATA.debug) {
-                            console.error("Fetch-Error:", error);
-                        }
-                    })
-                    .then((response) => {
-                        audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
-                            createAudio("switch", null, buffer, 1);
-                        });
+                    }
+                    throw new Error("response not ok");
+                })
+                .then((response) => {
+                    audio.context.decodeAudioData(response, function (buffer: AudioBuffer): void {
+                        createAudio("switch", null, buffer, 1);
                     });
-            } catch (e) {
-                if (APP_DATA.debug) {
-                    console.error(e);
-                }
-            }
+                })
+                .catch((error) => {
+                    if (APP_DATA.debug) {
+                        console.error("Fetch-Error:", error);
+                    }
+                });
             for (var i = 0; i < trains.length; i++) {
                 createTrainAudio(trains[i].audioSrc);
             }
@@ -6392,12 +6372,7 @@ function prepareInit(selectedMode?: Modes): void {
             currentMode = selectedMode;
         }
         document.body.style.cursor = "";
-        if (currentMode == Modes.MULTIPLAYER) {
-            if (!("WebSocket" in window)) {
-                notify("#canvas-notifier", getString("appScreenTeamplayNoWebsocket", "!", "upper"), NotificationPriority.High, 6000, null, null, getNotificationSpace());
-                currentMode = Modes.SINGLEPLAYER;
-            }
-        } else if (currentMode == Modes.DEMO) {
+        if (currentMode == Modes.DEMO) {
             document.body.style.cursor = "none";
             demoMode.standalone = getQueryStringValue("demo-standalone") == "1";
         }
