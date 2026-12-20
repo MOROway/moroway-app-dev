@@ -10,7 +10,7 @@ window.addEventListener("error", function (event) {
         }
         if (errorElement != null && actionElement != null) {
             var messageElement = document.createElement("div");
-            messageElement.textContent = event.message;
+            messageElement.textContent = event.message + " (" + event.filename + ":" + event.lineno + ":" + event.colno + ")";
             messageElement.id = "error-element-message";
             errorElement.insertBefore(messageElement, actionElement);
         }
