@@ -554,141 +554,74 @@ function getAngleDifference(from: number, to: number): number {
 function showConfirmDialogLeaveMultiplayerMode(): void {
     resetConfirmDialog();
     const confirmDialog = document.querySelector<HTMLElement>("#confirm-dialog");
-    if (confirmDialog) {
-        const confirmDialogTitle = confirmDialog.querySelector<HTMLElement>("#confirm-dialog-title");
-        const confirmDialogText = confirmDialog.querySelector<HTMLElement>("#confirm-dialog-text");
-        if (confirmDialogTitle && confirmDialogText) {
-            confirmDialogTitle.textContent = getString("appScreenTeamplayLeaveDialogTitle");
-            confirmDialogText.style.display = "none";
-        }
-        const confirmDialogYes = document.querySelector<HTMLElement>("#confirm-dialog #confirm-dialog-yes");
-        if (confirmDialogYes) {
-            confirmDialogYes.onclick = function () {
-                closeConfirmDialog();
-                switchMode(Modes.SINGLEPLAYER, {id: "", key: ""});
-            };
-        }
-        const confirmDialogNo = document.querySelector<HTMLElement>("#confirm-dialog #confirm-dialog-no");
-        if (confirmDialogNo) {
-            confirmDialogNo.onclick = closeConfirmDialog;
-        }
-        if (currentMode == Modes.MULTIPLAYER) {
-            confirmDialog.style.display = "block";
-        }
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-title").textContent = getString("appScreenTeamplayLeaveDialogTitle");
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-text").style.display = "none";
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-yes").onclick = function () {
+        closeConfirmDialog();
+        switchMode(Modes.SINGLEPLAYER, {id: "", key: ""});
+    };
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-no").onclick = closeConfirmDialog;
+    if (currentMode == Modes.MULTIPLAYER) {
+        confirmDialog.style.display = "block";
     }
 }
 
 function showConfirmDialogEnterDemoMode(): void {
     resetConfirmDialog();
-    const confirmDialog: HTMLElement | null = document.querySelector("#confirm-dialog");
-    if (confirmDialog) {
-        const confirmDialogTitle: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-title");
-        const confirmDialogText: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-text");
-        const confirmDialogParams: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-params");
-        if (confirmDialogTitle && confirmDialogText && confirmDialogParams) {
-            confirmDialogTitle.textContent = getString("generalStartGameDemoMode", "?");
-            confirmDialogText.textContent = getString("appScreenDemoModeEnterDialogText");
-            confirmDialogParams.style.display = "block";
-            const confirmDialogRandomId = "confirm-dialog-params-demo-random";
-            const confirmDialogRandomContainer = document.createElement("div");
-            const confirmDialogRandom = document.createElement("input");
-            confirmDialogRandom.id = confirmDialogRandomId;
-            confirmDialogRandom.type = "checkbox";
-            confirmDialogRandom.onchange = function () {
-                const param3DRotationSpeedElem: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-params-3d-rotation-speed-container");
-                if (param3DRotationSpeedElem) {
-                    param3DRotationSpeedElem.style.display = confirmDialogRandom.checked ? "none" : "";
-                }
-            };
-            confirmDialogRandom.checked = getGuiState("demo-random");
-            const confirmDialogRandomLabel = document.createElement("label");
-            confirmDialogRandomLabel.htmlFor = confirmDialogRandomId;
-            confirmDialogRandomLabel.textContent = getString("generalStartDemoModeRandom");
-            confirmDialogRandomContainer.appendChild(confirmDialogRandom);
-            confirmDialogRandomContainer.appendChild(confirmDialogRandomLabel);
-            confirmDialogParams.appendChild(confirmDialogRandomContainer);
-            const confirmDialogExitTimeoutId = "confirm-dialog-params-exit-timeout";
-            const confirmDialogExitTimeoutContainer = document.createElement("div");
-            const confirmDialogExitTimeout = document.createElement("input");
-            confirmDialogExitTimeout.id = confirmDialogExitTimeoutId;
-            confirmDialogExitTimeout.type = "number";
-            confirmDialogExitTimeout.step = "1";
-            confirmDialogExitTimeout.min = "1";
-            confirmDialogExitTimeout.value = "";
-            const confirmDialogExitTimeoutLabel = document.createElement("label");
-            confirmDialogExitTimeoutLabel.htmlFor = confirmDialogExitTimeoutId;
-            confirmDialogExitTimeoutLabel.textContent = getString("generalStartDemoModeExitTimeout");
-            confirmDialogExitTimeoutContainer.appendChild(confirmDialogExitTimeout);
-            confirmDialogExitTimeoutContainer.appendChild(confirmDialogExitTimeoutLabel);
-            if (!SYSTEM_TOOLS.canExitApp()) {
-                confirmDialogExitTimeoutContainer.style.display = "none";
-            }
-            confirmDialogParams.appendChild(confirmDialogExitTimeoutContainer);
-            if (gui.three && (three.cameraMode == undefined || three.cameraMode == ThreeCameraModes.BIRDS_EYE)) {
-                const elemDiv = document.createElement("div");
-                elemDiv.id = "confirm-dialog-params-3d-rotation-speed-container";
-                elemDiv.style.display = confirmDialogRandom.checked ? "none" : "";
-                const elementSpan = document.createElement("span");
-                elementSpan.textContent = getString("generalStartDemoMode3DRotationSpeed");
-                elemDiv.appendChild(elementSpan);
-                const elementBr = document.createElement("br");
-                elemDiv.appendChild(elementBr);
-                const elementInput = document.createElement("input");
-                elementInput.id = "confirm-dialog-params-3d-rotation-speed-input";
-                elementInput.type = "range";
-                elementInput.min = "0";
-                elementInput.max = "100";
-                elementInput.value = getGuiState("3d-rotation-speed");
-                elemDiv.appendChild(elementInput);
-                confirmDialogParams.appendChild(elemDiv);
-            }
-            const confirmDialogYes: HTMLElement | null = document.querySelector("#confirm-dialog #confirm-dialog-yes");
-            if (confirmDialogYes) {
-                confirmDialogYes.onclick = function () {
-                    closeConfirmDialog();
-                    const param3DRotationSpeedElem: HTMLInputElement | null = confirmDialog.querySelector("#confirm-dialog-params-3d-rotation-speed-input");
-                    if (param3DRotationSpeedElem) {
-                        setGuiState("3d-rotation-speed", parseInt(param3DRotationSpeedElem.value, 10));
-                    }
-                    setGuiState("demo-random", confirmDialogRandom.checked);
-                    const switchDemoModeAdditionalParams = {};
-                    if (confirmDialogExitTimeout.value !== "") {
-                        switchDemoModeAdditionalParams["exit-timeout"] = confirmDialogExitTimeout.value;
-                    }
-                    switchMode(Modes.DEMO, switchDemoModeAdditionalParams);
-                };
-            }
-            const confirmDialogNo: HTMLElement | null = document.querySelector("#confirm-dialog #confirm-dialog-no");
-            if (confirmDialogNo) {
-                confirmDialogNo.onclick = closeConfirmDialog;
-            }
-            if (currentMode != Modes.DEMO) {
-                confirmDialog.style.display = "block";
-            }
+    const confirmDialog = document.querySelector<HTMLElement>("#confirm-dialog");
+    const confirmDialogParams = confirmDialog.querySelector<HTMLElement>("#confirm-dialog-params");
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-title").textContent = getString("generalStartGameDemoMode", "?");
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-text").textContent = getString("appScreenDemoModeEnterDialogText");
+    confirmDialogParams.style.display = "block";
+    confirmDialogParams.querySelector<HTMLElement>("#confirm-dialog-params-demo").style.display = "block";
+    const confirmDialogRandom = confirmDialogParams.querySelector<HTMLInputElement>("#confirm-dialog-params-demo-random");
+    const confirmDialogExitTimeout = confirmDialogParams.querySelector<HTMLInputElement>("#confirm-dialog-params-exit-timeout");
+    const confirmDialog3DRotationSpeedContainer = confirmDialogParams.querySelector<HTMLElement>("#confirm-dialog-params-3d-rotation-speed-container");
+    const confirmDialog3DRotationSpeed = confirmDialogParams.querySelector<HTMLInputElement>("#confirm-dialog-params-3d-rotation-speed-input");
+    const is3DRotationSpeedAvailable = function (): boolean {
+        return gui.three && (three.cameraMode == undefined || three.cameraMode == ThreeCameraModes.BIRDS_EYE) && !confirmDialogRandom.checked;
+    };
+    const display3DRotationSpeed = function (): void {
+        confirmDialog3DRotationSpeedContainer.style.display = is3DRotationSpeedAvailable() ? "" : "none";
+    };
+    confirmDialogRandom.checked = getGuiState("demo-random");
+    confirmDialogRandom.onchange = display3DRotationSpeed;
+    confirmDialogExitTimeout.value = "";
+    confirmDialogParams.querySelector<HTMLElement>("#confirm-dialog-params-exit-timeout-container").style.display = SYSTEM_TOOLS.canExitApp() ? "" : "none";
+    confirmDialog3DRotationSpeed.value = getGuiState("3d-rotation-speed");
+    display3DRotationSpeed();
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-yes").onclick = function () {
+        closeConfirmDialog();
+        if (is3DRotationSpeedAvailable()) {
+            setGuiState("3d-rotation-speed", parseInt(confirmDialog3DRotationSpeed.value, 10));
         }
+        setGuiState("demo-random", confirmDialogRandom.checked);
+        const switchDemoModeAdditionalParams = {};
+        if (confirmDialogExitTimeout.value !== "") {
+            switchDemoModeAdditionalParams["exit-timeout"] = confirmDialogExitTimeout.value;
+        }
+        switchMode(Modes.DEMO, switchDemoModeAdditionalParams);
+    };
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-no").onclick = closeConfirmDialog;
+    if (currentMode != Modes.DEMO) {
+        confirmDialog.style.display = "block";
     }
 }
 
 function closeConfirmDialog(): void {
-    const confirmDialog: HTMLElement | null = document.querySelector("#confirm-dialog");
-    if (confirmDialog) {
-        confirmDialog.style.display = "";
-    }
+    document.querySelector<HTMLElement>("#confirm-dialog").style.display = "";
 }
 function resetConfirmDialog(): void {
-    const confirmDialog: HTMLElement | null = document.querySelector("#confirm-dialog");
-    if (confirmDialog) {
-        const confirmDialogTitle: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-title");
-        const confirmDialogText: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-text");
-        const confirmDialogParams: HTMLElement | null = confirmDialog.querySelector("#confirm-dialog-params");
-        if (confirmDialogTitle && confirmDialogText && confirmDialogParams) {
-            confirmDialogTitle.textContent = "";
-            confirmDialogText.textContent = "";
-            confirmDialogText.style.display = "";
-            confirmDialogParams.innerHTML = "";
-            confirmDialogParams.style.display = "";
-        }
-    }
+    const confirmDialog = document.querySelector<HTMLElement>("#confirm-dialog");
+    const confirmDialogText = confirmDialog.querySelector<HTMLElement>("#confirm-dialog-text");
+    const confirmDialogParams = confirmDialog.querySelector<HTMLElement>("#confirm-dialog-params");
+    confirmDialog.querySelector<HTMLElement>("#confirm-dialog-title").textContent = "";
+    confirmDialogText.textContent = "";
+    confirmDialogText.style.display = "";
+    confirmDialogParams.style.display = "";
+    confirmDialogParams.querySelectorAll<HTMLElement>(":scope > div").forEach(function (paramsElem) {
+        paramsElem.style.display = "";
+    });
 }
 
 function switchMode(mode: Modes = Modes.SINGLEPLAYER, additionalParameters: Record<string, string> = {}): void {

@@ -602,6 +602,9 @@ canvas {
     padding: 20px;
 }
 #confirm-dialog-params > div {
+    display: none;
+}
+#confirm-dialog-params > div > div {
     padding: 10px;
 }
 #confirm-dialog-params input {

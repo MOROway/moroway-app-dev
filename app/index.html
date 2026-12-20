@@ -249,7 +249,23 @@
         <div id="confirm-dialog">
             <div id="confirm-dialog-title"></div>
             <div id="confirm-dialog-text"></div>
-            <div id="confirm-dialog-params"></div>
+            <div id="confirm-dialog-params">
+                <div id="confirm-dialog-params-demo">
+                    <div>
+                        <input type="checkbox" id="confirm-dialog-params-demo-random" />
+                        <label for="confirm-dialog-params-demo-random" data-stringid-content="generalStartDemoModeRandom"></label>
+                    </div>
+                    <div id="confirm-dialog-params-exit-timeout-container">
+                        <input type="number" id="confirm-dialog-params-exit-timeout" step="1" min="1" />
+                        <label for="confirm-dialog-params-exit-timeout" data-stringid-content="generalStartDemoModeExitTimeout"></label>
+                    </div>
+                    <div id="confirm-dialog-params-3d-rotation-speed-container">
+                        <label for="confirm-dialog-params-3d-rotation-speed-input" data-stringid-content="generalStartDemoMode3DRotationSpeed"></label>
+                        <br />
+                        <input type="range" id="confirm-dialog-params-3d-rotation-speed-input" min="0" max="100" />
+                    </div>
+                </div>
+            </div>
             <div id="confirm-dialog-buttons-wrapper">
                 <button id="confirm-dialog-yes" data-stringid-content="generalYes"></button>
                 <button id="confirm-dialog-no" data-stringid-content="generalNo"></button>
