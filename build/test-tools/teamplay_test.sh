@@ -4,8 +4,12 @@
 # usage: build/test-tools/teamplay_test.sh [scenario]
 #   scenario: 1, 2, 3 or 4 (default: all), see teamplay_test.mjs
 # Required: TEAMPLAY_SERVER, the server project, and CATALINA_HOME, the Tomcat installation.
-# CHROMIUM and SERVE as in run_test.sh.
+# CHROMIUM, SERVE and GPU as in run_test.sh.
 CHROMIUM=${CHROMIUM:-chromium}
+GPU_FLAGS=()
+if [ -n "$GPU" ]; then
+    GPU_FLAGS=(--enable-gpu --ignore-gpu-blocklist --use-angle=vulkan)
+fi
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$TOOLS/../.." && pwd)
 OUT=$REPO/build/.cache/test-tools/teamplay
@@ -46,8 +50,8 @@ TOMCAT=$!
 cd "$OUT/web" || exit 1
 python3 -m http.server $PORT_HTTP --bind 127.0.0.1 >"$OUT/http.log" 2>&1 &
 SERVER=$!
-("$CHROMIUM" --headless=new --remote-debugging-port=$PORT_DEVTOOLS --no-first-run about:blank \
-    >"$OUT/chrome.log" 2>&1 &)
+("$CHROMIUM" --headless=new "${GPU_FLAGS[@]}" --remote-debugging-port=$PORT_DEVTOOLS \
+    --no-first-run about:blank >"$OUT/chrome.log" 2>&1 &)
 sleep 4
 for _ in $(seq 30); do
     grep -q "Server startup" "$BASE/logs/catalina.out" && break

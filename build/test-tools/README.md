@@ -61,8 +61,8 @@ The server is compiled from its sources and runs on a Tomcat of its own in
 `build/.cache/test-tools/teamplay/`; nothing is deployed. Set `TEAMPLAY_SERVER` to the server
 project and `CATALINA_HOME` to the Tomcat installation, e.g.
 `TEAMPLAY_SERVER=<server-project> CATALINA_HOME=<tomcat> build/test-tools/teamplay_test.sh`.
-Requires a JDK. Server exceptions in its log fail the test. `CHROMIUM` and `SERVE` work as for
-`run_test.sh`.
+Requires a JDK. Server exceptions in its log fail the test. `CHROMIUM`, `SERVE` and `GPU` work as
+for `run_test.sh`.
 
 ## Notes
 
