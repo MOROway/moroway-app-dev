@@ -613,7 +613,6 @@ function showConfirmDialogEnterDemoMode(): void {
             confirmDialogExitTimeout.id = confirmDialogExitTimeoutId;
             confirmDialogExitTimeout.type = "number";
             confirmDialogExitTimeout.step = "1";
-            confirmDialogExitTimeout.pattern = "d+";
             confirmDialogExitTimeout.min = "1";
             confirmDialogExitTimeout.value = "";
             const confirmDialogExitTimeoutLabel = document.createElement("label");
