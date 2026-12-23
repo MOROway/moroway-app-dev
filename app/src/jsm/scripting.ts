@@ -397,6 +397,7 @@ interface Debug {
     drawPoints?: TrainPoint[];
     drawPointsCrash?: TrainPoint[];
     trainCollisions?: any;
+    carAutoModeRounds?: {frameNo: number; cars: Pick<Car, "cType" | "counter" | "x" | "y" | "collStop" | "parking" | "collStopNo">[]}[];
 }
 
 export enum Modes {
@@ -2639,9 +2640,16 @@ function drawObjects(): void {
                 }
             } while (change && changeNum < Math.pow(cCars.length, cCars.length));
             cars = cCars;
+            if (APP_DATA.debug) {
+                // The last 20 decisions, logged if the cars crash
+                debug.carAutoModeRounds = [...(debug.carAutoModeRounds ?? []).slice(-19), {frameNo: frameNo, cars: cars.map(({cType, counter, x, y, collStop, parking, collStopNo}) => ({cType, counter, x, y, collStop, parking, collStopNo: [...collStopNo]}))}];
+            }
             for (var i = 0; i < cCars.length; i++) {
                 for (var k = 0; k < cCars.length; k++) {
                     if (i != k && carCollisionCourse(i, false) && carCollisionCourse(k, false)) {
+                        if (APP_DATA.debug && carParams.autoModeRuns) {
+                            console.warn("Car auto mode crash", JSON.stringify({cars: [i, k], width: background.width, isBackToRoot: carParams.isBackToRoot, rounds: debug.carAutoModeRounds}));
+                        }
                         if (currentMode == Modes.DEMO) {
                             sessionStorage.removeItem("demoCars");
                             sessionStorage.removeItem("demoCarParams");
@@ -2661,6 +2669,9 @@ function drawObjects(): void {
                 }
             });
             if (collStopQuantity == cars.length) {
+                if (APP_DATA.debug && carParams.autoModeRuns) {
+                    console.warn("Car auto mode crash", JSON.stringify({cars: "all waiting", width: background.width, isBackToRoot: carParams.isBackToRoot, rounds: debug.carAutoModeRounds}));
+                }
                 if (currentMode == Modes.DEMO) {
                     sessionStorage.removeItem("demoCars");
                     sessionStorage.removeItem("demoCarParams");
