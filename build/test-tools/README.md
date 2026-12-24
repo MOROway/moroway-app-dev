@@ -18,7 +18,8 @@ This builds `web` in debug mode, serves `out/web/latest` on port 8765, starts Ch
 DevTools on port 9333 (1600 × 800 px) and runs the steps. Screenshots and logs go to
 `build/.cache/test-tools/` (ignored by git). A third argument sets the URL query, e.g.
 `"mode=singleplayer&gui-3d=1"`. `SERVE=<folder>` serves an already built app instead of building,
-e.g. an older version built from a tag for comparisons.
+e.g. an older version built from a tag for comparisons. `drive.mjs` ends after 600 s; set
+`TIMEOUT=<seconds>` for longer runs (its log appears only at the end).
 
 ## Steps
 
