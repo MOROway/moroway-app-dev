@@ -7092,41 +7092,24 @@ function init(state: "load" | "reload" = "reload"): void {
 
     //Cars
     if (defineCarWays()) {
+        // Saved games keep the cars' state; their definition comes from the code
+        const carDefinitions = cars.map(({src, fac, speedFac, hexColor}) => ({src, fac, speedFac, hexColor}));
         if (getSetting("saveGame") && currentMode == Modes.SINGLEPLAYER && savedGameCars != null && savedGameCarParams != null && savedGameBg != null) {
-            /* UPDATE: v9.0.0 */
-            var carColors: string[] = [];
-            for (var i = 0; i < cars.length; i++) {
-                carColors[i] = cars[i].hexColor;
-            }
-            /* END UPDATE: v9.0.0 */
-            cars = JSON.parse(savedGameCars);
-            /* UPDATE: v9.0.0 */
-            for (var i = 0; i < cars.length; i++) {
-                cars[i].hexColor = carColors[i];
-            }
-            /* END UPDATE: v9.0.0 */
+            cars = JSON.parse(savedGameCars).map((car: Car, i: number) => ({...car, ...carDefinitions[i]}));
             carParams = JSON.parse(savedGameCarParams);
             resizeCars(JSON.parse(savedGameBg));
         } else if (currentMode == Modes.DEMO && savedGameCarsSession != null && savedGameCarParamsSession != null && savedGameBgSession != null) {
-            cars = JSON.parse(savedGameCarsSession);
+            cars = JSON.parse(savedGameCarsSession).map((car: Car, i: number) => ({...car, ...carDefinitions[i]}));
             carParams = JSON.parse(savedGameCarParamsSession);
             resizeCars(JSON.parse(savedGameBgSession));
         } else {
             cars.forEach(function (car: Car, i: number): void {
-                car.speed = car.speedFac * background.width;
-                car.width = car.fac * background.width;
-                car.height = car.fac * (pics[car.src].height * (background.width / pics[car.src].width));
                 car.cType = typeof carWays[i].start == "undefined" ? "normal" : "start";
                 car.displayAngle = carWays[i][car.cType][car.counter].angle;
                 car.x = carWays[i][car.cType][car.counter].x;
                 car.y = carWays[i][car.cType][car.counter].y;
                 car.backToInit = false;
                 car.parking = true;
-                if (i === 0) {
-                    carParams.thickestCar = i;
-                } else if (car.height > cars[carParams.thickestCar].height) {
-                    carParams.thickestCar = i;
-                }
             });
             if (currentMode == Modes.DEMO) {
                 carParams.init = false;
@@ -7135,6 +7118,17 @@ function init(state: "load" | "reload" = "reload"): void {
                 carParams.autoModeInit = true;
             }
         }
+        // Sizes follow the definition and the images, also in saved games
+        cars.forEach(function (car: Car, i: number): void {
+            car.speed = car.speedFac * background.width;
+            car.width = car.fac * background.width;
+            car.height = car.fac * (pics[car.src].height * (background.width / pics[car.src].width));
+            if (i === 0) {
+                carParams.thickestCar = i;
+            } else if (car.height > cars[carParams.thickestCar].height) {
+                carParams.thickestCar = i;
+            }
+        });
     }
 
     //TAX OFFICE
