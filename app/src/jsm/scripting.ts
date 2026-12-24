@@ -134,7 +134,6 @@ interface CarParams {
     autoModeRuns?: boolean;
     isBackToRoot?: boolean;
     thickestCar?: number;
-    lowestSpeedNo?: number;
 }
 interface CarPoint {
     x: number[][];
@@ -2493,10 +2492,9 @@ function drawObjects(): void {
 
     function calcCars(): void {
         function calcCarsAutoMode(): void {
-            function carAutoModeIsFutureCollision(i: number, k: number, stop: number = -1, j: number = 0): number {
+            function carAutoModeIsFutureCollision(i: number, k: number, iStands: boolean, kStands: boolean, j: number = 0): number {
                 context.save();
                 context.setTransform(1, 0, 0, 1, 0, 0);
-                var coll = false;
                 var jmax = false;
                 var m = j;
                 var n = j;
@@ -2504,12 +2502,8 @@ function drawObjects(): void {
                     m = n = j = points.angle[i].length - 1;
                     jmax = true;
                 }
-                if (stop > -1) {
-                    m = stop == i ? 0 : m;
-                    n = stop == k ? 0 : n;
-                } else {
-                    n = cCars[k].collStop ? 0 : n;
-                }
+                m = iStands ? 0 : m;
+                n = kStands ? 0 : n;
                 var sizeNo = 1.06;
                 var x1 = points.x[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.sin(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 + (Math.cos(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
                 var x2 = points.x[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.sin(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 - (Math.cos(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
@@ -2517,15 +2511,31 @@ function drawObjects(): void {
                 var y1 = points.y[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.cos(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 - (Math.sin(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
                 var y2 = points.y[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.cos(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 + (Math.sin(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
                 var y3 = points.y[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.cos(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2;
-                context.translate(points.x[k][n], points.y[k][n]);
-                context.rotate(points.angle[k][n]);
-                context.beginPath();
-                context.rect((-sizeNo * cCars[k].width) / 2, (-sizeNo * cCars[carParams.thickestCar].height) / 2, sizeNo * cCars[k].width, sizeNo * cCars[carParams.thickestCar].height);
-                if (context.isPointInPath(x1, y1) || context.isPointInPath(x2, y2) || context.isPointInPath(x3, y3)) {
-                    coll = true;
-                }
+                // A moving car also one sample before and after, which covers the frames in between
+                const coll = (kStands ? [n] : [n - 1, n, n + 1].filter((cN) => cN >= 0 && cN < points.angle[k].length)).some(function (cN) {
+                    context.save();
+                    context.translate(points.x[k][cN], points.y[k][cN]);
+                    context.rotate(points.angle[k][cN]);
+                    context.beginPath();
+                    context.rect((-sizeNo * cCars[k].width) / 2, (-sizeNo * cCars[carParams.thickestCar].height) / 2, sizeNo * cCars[k].width, sizeNo * cCars[carParams.thickestCar].height);
+                    const isInside = context.isPointInPath(x1, y1) || context.isPointInPath(x2, y2) || context.isPointInPath(x3, y3);
+                    context.restore();
+                    return isInside;
+                });
                 context.restore();
-                return coll ? j : jmax ? -1 : carAutoModeIsFutureCollision(i, k, stop, ++j);
+                return coll ? j : jmax ? -1 : carAutoModeIsFutureCollision(i, k, iStands, kStands, ++j);
+            }
+            function carAutoModeCollisionMatrix(): number[][][][] {
+                var collisionMatrix: number[][][][] = [];
+                for (var i = 0; i < cCars.length; i++) {
+                    collisionMatrix[i] = [];
+                    for (var k = 0; k < cCars.length; k++) {
+                        // Indexed by whether car i and car k stand; two standing cars do not
+                        // collide anew and parked cars are ignored
+                        collisionMatrix[i][k] = [false, true].map((iStands) => [false, true].map((kStands) => (i == k || cCars[i].parking || cCars[k].parking || (iStands && kStands) ? -1 : carAutoModeIsFutureCollision(i, k, iStands, kStands))));
+                    }
+                }
+                return collisionMatrix;
             }
             if (carParams.autoModeInit) {
                 for (var i = 0; i < cars.length; i++) {
@@ -2540,9 +2550,7 @@ function drawObjects(): void {
             for (var i = 0; i < cCars.length; i++) {
                 cCars[i].move = false;
                 cCars[i].backwardsState = 0;
-                cCars[i].collStop = false;
                 var counter = cCars[i].counter;
-                var cAbstrNo = Math.round((cCars[i].speed / cCars[carParams.lowestSpeedNo].speed) * abstrNo);
                 var countJ = 0;
                 points.x[i] = [];
                 points.y[i] = [];
@@ -2555,7 +2563,7 @@ function drawObjects(): void {
                     context.moveTo(background.x + carWays[i][cCars[i].cType][counter].x, background.y + carWays[i][cCars[i].cType][counter].y);
                 }
                 if (carParams.isBackToRoot) {
-                    for (var j = arrLen - 1; j >= 0; j -= cAbstrNo) {
+                    for (var j = arrLen - 1; j >= 0; j -= abstrNo) {
                         points.x[i][countJ] = carWays[i][cCars[i].cType][counter].x;
                         points.y[i][countJ] = carWays[i][cCars[i].cType][counter].y;
                         points.angle[i][countJ] = carWays[i][cCars[i].cType][counter].angle;
@@ -2563,15 +2571,15 @@ function drawObjects(): void {
                             context.lineTo(background.x + points.x[i][countJ], background.y + points.y[i][countJ]);
                         }
                         countJ++;
-                        if (cCars[i].cType == "normal" && counter - cAbstrNo < 0) {
+                        if (cCars[i].cType == "normal" && counter - abstrNo < 0) {
                             cCars[i].cType = "start";
-                        } else if (cCars[i].cType == "start" && counter - cAbstrNo < cCars[i].startFrame) {
+                        } else if (cCars[i].cType == "start" && counter - abstrNo < cCars[i].startFrame) {
                             counter = cCars[i].startFrame;
                         }
-                        counter = counter - cAbstrNo < 0 ? carWays[i][cCars[i].cType].length - 1 + (counter - cAbstrNo) : counter - cAbstrNo;
+                        counter = counter - abstrNo < 0 ? carWays[i][cCars[i].cType].length - 1 + (counter - abstrNo) : counter - abstrNo;
                     }
                 } else {
-                    for (var j = 0; j < arrLen; j += cAbstrNo) {
+                    for (var j = 0; j < arrLen; j += abstrNo) {
                         points.x[i][countJ] = carWays[i][cCars[i].cType][counter].x;
                         points.y[i][countJ] = carWays[i][cCars[i].cType][counter].y;
                         points.angle[i][countJ] = carWays[i][cCars[i].cType][counter].angle;
@@ -2579,11 +2587,11 @@ function drawObjects(): void {
                             context.lineTo(background.x + points.x[i][countJ], background.y + points.y[i][countJ]);
                         }
                         countJ++;
-                        if (cCars[i].cType == "start" && counter + cAbstrNo > carWays[i][cCars[i].cType].length - 1) {
+                        if (cCars[i].cType == "start" && counter + abstrNo > carWays[i][cCars[i].cType].length - 1) {
                             cCars[i].cType = "normal";
                             counter = 0;
                         }
-                        counter = counter + cAbstrNo > carWays[i][cCars[i].cType].length - 1 ? counter + cAbstrNo - (carWays[i][cCars[i].cType].length - 1) : counter + cAbstrNo;
+                        counter = counter + abstrNo > carWays[i][cCars[i].cType].length - 1 ? counter + abstrNo - (carWays[i][cCars[i].cType].length - 1) : counter + abstrNo;
                     }
                 }
                 if (APP_DATA.debug && debug.paint) {
@@ -2592,53 +2600,50 @@ function drawObjects(): void {
                 }
                 cCars[i].cType = cars[i].cType;
             }
-            var change;
-            var changeNum = 0;
-            do {
-                change = false;
-                changeNum++;
-                for (var i = 0; i < cCars.length; i++) {
-                    for (var k = 0; k < cCars.length; k++) {
-                        if (i != k && !cCars[i].collStop && !cCars[i].parking) {
-                            cCars[i].collStopNo[k] = carAutoModeIsFutureCollision(i, k);
+            const collisionMatrix = carAutoModeCollisionMatrix();
+            // Which cars wait is decided for all cars at once; parked cars do not wait
+            var choice: {waits: boolean[]; firstCollision: number; waitNo: number; isPrevious: boolean; waitSpeed: number} | null = null;
+            for (var combination = 0; combination < 1 << cCars.length; combination++) {
+                const waits = cCars.map((_car, i) => (combination & (1 << i)) > 0);
+                if (cCars.some((car, i) => car.parking && waits[i])) {
+                    continue;
+                }
+                // Waiting cars that block each other in a circle would wait forever: a waiting car
+                // can drive on once no other waiting car blocks it, which frees the cars it blocks
+                const isStuck = [...waits];
+                var isFreed;
+                do {
+                    isFreed = false;
+                    for (var i = 0; i < cCars.length; i++) {
+                        if (isStuck[i] && !cCars.some((_car, k) => isStuck[k] && (collisionMatrix[i][k][0][1] > -1 || collisionMatrix[k][i][1][0] > -1))) {
+                            isStuck[i] = false;
+                            isFreed = true;
                         }
                     }
+                } while (isFreed);
+                if (isStuck.some((stuck) => stuck)) {
+                    continue;
                 }
+                var firstCollision = Infinity;
                 for (var i = 0; i < cCars.length; i++) {
                     for (var k = 0; k < cCars.length; k++) {
-                        if (i != k && !cCars[i].collStop) {
-                            var a = cCars[i].collStopNo[k] / cCars[i].speed;
-                            var b = cCars[i].collStopNo[k] / cCars[k].speed;
-                            var isA;
-                            if (cars[i].collStopNo[k] == -2) {
-                                isA = true;
-                            } else if (cars[k].collStopNo[i] == -2) {
-                                isA = false;
-                            } else {
-                                isA = a < b;
-                            }
-                            if (isA) {
-                                if (carAutoModeIsFutureCollision(i, k, i) > -1) {
-                                    isA = false;
-                                }
-                            } else {
-                                if (carAutoModeIsFutureCollision(k, i, k) > -1) {
-                                    isA = true;
-                                }
-                            }
-                            if (isA && cCars[k].collStopNo[i] > -2 && cCars[i].collStopNo[k] > -1) {
-                                cCars[i].collStop = !cCars[k].parking;
-                                cCars[i].collStopNo[k] = -2;
-                                change = true;
-                            } else if (!isA && cCars[i].collStopNo[k] > -2 && cCars[k].collStopNo[i] > -1) {
-                                cCars[k].collStop = !cCars[i].parking;
-                                cCars[k].collStopNo[i] = -2;
-                                change = true;
-                            }
-                        }
+                        const collision = collisionMatrix[i][k][Number(waits[i])][Number(waits[k])];
+                        firstCollision = collision > -1 ? Math.min(firstCollision, collision) : firstCollision;
                     }
                 }
-            } while (change && changeNum < Math.pow(cCars.length, cCars.length));
+                const candidate = {waits: waits, firstCollision: firstCollision, waitNo: waits.filter((wait) => wait).length, isPrevious: waits.every((wait, i) => wait == cars[i].collStop), waitSpeed: cCars.reduce((sum, car, i) => (waits[i] ? sum + car.speed : sum), 0)};
+                // Best: no or the latest collision, then the fewest waiting cars, then the previous
+                // decision, then the fastest waiting cars
+                if (choice === null || (candidate.firstCollision != choice.firstCollision ? candidate.firstCollision > choice.firstCollision : candidate.waitNo != choice.waitNo ? candidate.waitNo < choice.waitNo : candidate.isPrevious != choice.isPrevious ? candidate.isPrevious : candidate.waitSpeed > choice.waitSpeed)) {
+                    choice = candidate;
+                }
+            }
+            for (var i = 0; i < cCars.length; i++) {
+                cCars[i].collStop = choice.waits[i];
+                for (var k = 0; k < cCars.length; k++) {
+                    cCars[i].collStopNo[k] = collisionMatrix[i][k][Number(choice.waits[i])][Number(choice.waits[k])];
+                }
+            }
             cars = cCars;
             if (APP_DATA.debug) {
                 // The last 20 decisions, logged if the cars crash
@@ -2661,26 +2666,6 @@ function drawObjects(): void {
                         carParams.autoModeRuns = false;
                     }
                 }
-            }
-            var collStopQuantity = 0;
-            cars.forEach(function (car: Car) {
-                if (car.collStop && car.cType == "normal") {
-                    collStopQuantity++;
-                }
-            });
-            if (collStopQuantity == cars.length) {
-                if (APP_DATA.debug && carParams.autoModeRuns) {
-                    console.warn("Car auto mode crash", JSON.stringify({cars: "all waiting", width: background.width, isBackToRoot: carParams.isBackToRoot, rounds: debug.carAutoModeRounds}));
-                }
-                if (currentMode == Modes.DEMO) {
-                    sessionStorage.removeItem("demoCars");
-                    sessionStorage.removeItem("demoCarParams");
-                    sessionStorage.removeItem("demoBg");
-                } else {
-                    notify("#canvas-notifier", getString("appScreenCarAutoModeCrash", "."), NotificationPriority.High, 5000, null, null, client.height);
-                }
-                carParams.autoModeOff = true;
-                carParams.autoModeRuns = false;
             }
         }
         function calcCar(input1: number): void {
@@ -7137,11 +7122,6 @@ function init(state: "load" | "reload" = "reload"): void {
                 car.y = carWays[i][car.cType][car.counter].y;
                 car.backToInit = false;
                 car.parking = true;
-                if (i === 0) {
-                    carParams.lowestSpeedNo = i;
-                } else if (car.speed < cars[carParams.lowestSpeedNo].speed) {
-                    carParams.lowestSpeedNo = i;
-                }
                 if (i === 0) {
                     carParams.thickestCar = i;
                 } else if (car.height > cars[carParams.thickestCar].height) {
