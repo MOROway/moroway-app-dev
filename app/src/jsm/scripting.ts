@@ -2504,7 +2504,7 @@ function drawObjects(): void {
                 }
                 m = iStands ? 0 : m;
                 n = kStands ? 0 : n;
-                var sizeNo = 1.06;
+                var sizeNo = 1.2;
                 var x1 = points.x[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.sin(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 + (Math.cos(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
                 var x2 = points.x[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.sin(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2 - (Math.cos(-Math.PI / 2 - points.angle[i][m]) * cCars[i].height) / 2;
                 var x3 = points.x[i][m] + ((carParams.isBackToRoot ? -1 : 1) * Math.sin(Math.PI / 2 - points.angle[i][m]) * cCars[i].width) / 2;
@@ -2544,7 +2544,7 @@ function drawObjects(): void {
                 carParams.autoModeInit = false;
             }
             const points: CarPoint = {x: [], y: [], angle: []};
-            const arrLen = carParams.wayNo * 23;
+            const arrLen = carParams.wayNo * 17;
             const abstrNo = Math.ceil(arrLen * 0.05);
             const cCars = copyJSObject(cars);
             for (var i = 0; i < cCars.length; i++) {
@@ -6868,9 +6868,9 @@ function init(state: "load" | "reload" = "reload"): void {
     //Default cars
     const carParamsDefault = {init: true, wayNo: 6};
     const carsDefault = [
-        {src: 16, fac: 0.02, speedFac: 0.0008, startFrameFac: 0.65, angles: {start: Math.PI, normal: 0}, hexColor: "0xff0000"},
-        {src: 17, fac: 0.02, speedFac: 0.001, startFrameFac: 0.335, angles: {start: 0, normal: Math.PI}, hexColor: "0xffffff"},
-        {src: 0, fac: 0.0202, speedFac: 0.00082, startFrameFac: 0.65, angles: {start: Math.PI, normal: 0}, hexColor: "0xffee00"}
+        {src: 16, fac: 0.0179, speedFac: 0.0008, startFrameFac: 0.65, angles: {start: Math.PI, normal: 0}, hexColor: "0xff0000"},
+        {src: 17, fac: 0.018, speedFac: 0.001, startFrameFac: 0.335, angles: {start: 0, normal: Math.PI}, hexColor: "0xffffff"},
+        {src: 0, fac: 0.0173, speedFac: 0.00082, startFrameFac: 0.65, angles: {start: Math.PI, normal: 0}, hexColor: "0xffee00"}
     ];
     carParams = carParamsDefault;
     carWays = [];
